@@ -94,7 +94,7 @@
   const defaultState = {
     theme: 'dark',
     geminiKey: '',
-    geminiModel: 'gemini-2.5-flash',
+    geminiModel: 'gemini-3.5-flash-lite',
     ytClientId: '',
     ytApiKey: '',
     autoComments: true,
@@ -134,11 +134,18 @@
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
+  const FALLBACK_GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
+  const DEPRECATED_MODELS = new Set(['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']);
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return structuredClone(defaultState);
-      return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      const merged = { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      if (!merged.geminiModel || DEPRECATED_MODELS.has(merged.geminiModel)) {
+        merged.geminiModel = 'gemini-3.5-flash-lite';
+      }
+      return merged;
     } catch {
       return structuredClone(defaultState);
     }
@@ -207,13 +214,13 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  // Gemini API Wrapper (Client-side Free Tier)
+  // Gemini API Wrapper (Client-side Free Tier with automatic 404 fallback)
   async function callGemini(prompt, { system = '', jsonMode = false } = {}) {
     if (!state.geminiKey) {
       throw new Error('NO_GEMINI_KEY');
     }
-    const model = state.geminiModel || 'gemini-2.5-flash';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+    const primary = state.geminiModel || 'gemini-3.5-flash-lite';
+    const candidates = [primary, ...FALLBACK_GEMINI_MODELS.filter((m) => m !== primary)];
     const body = {
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       generationConfig: {
@@ -225,19 +232,32 @@
       body.systemInstruction = { parts: [{ text: system }] };
     }
 
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`Gemini error (${res.status}): ${errText.slice(0, 180)}`);
+    let lastErr = '';
+    for (const model of candidates) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        lastErr = `Gemini error (${res.status}): ${errText.slice(0, 180)}`;
+        if (res.status === 404) continue;
+        throw new Error(lastErr);
+      }
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('Gemini ne blank response diya.');
+      if (state.geminiModel !== model) {
+        state.geminiModel = model;
+        const sel = $('cfgGeminiModel');
+        if (sel) sel.value = model;
+        saveState();
+      }
+      return text;
     }
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) throw new Error('Gemini ne blank response diya.');
-    return text;
+    throw new Error(lastErr || 'Koi Gemini model respond nahi kiya.');
   }
 
   function safeParseJson(str) {
@@ -397,7 +417,7 @@
 
   function renderConfig() {
     $('cfgGeminiKey').value = state.geminiKey || '';
-    $('cfgGeminiModel').value = state.geminiModel || 'gemini-2.5-flash';
+    $('cfgGeminiModel').value = state.geminiModel || 'gemini-3.5-flash-lite';
     $('cfgYtClientId').value = state.ytClientId || '';
     $('cfgYtApiKey').value = state.ytApiKey || '';
     $('toggleAutoComments').checked = Boolean(state.autoComments);

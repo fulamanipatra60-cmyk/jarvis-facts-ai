@@ -13,7 +13,7 @@ Optional Secrets for YouTube Auto-Comments & Live Trend Search:
   YT_CLIENT_SECRET
   YT_REFRESH_TOKEN
   YT_API_KEY              (optional for trend search)
-  GEMINI_MODEL            (default: gemini-2.5-flash)
+  GEMINI_MODEL            (default: gemini-3.5-flash-lite)
 """
 
 import argparse
@@ -38,7 +38,8 @@ CATEGORIES = [
     "Random Mind-Blowing / Trending",
 ]
 
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
+FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"]
 
 
 def http_json(url: str, *, method: str = "GET", headers: dict | None = None, payload: dict | None = None, form: dict | None = None) -> dict:
@@ -60,7 +61,6 @@ def call_gemini(prompt: str, *, system: str = "", json_mode: bool = False) -> st
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY secret missing.")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(GEMINI_MODEL)}:generateContent?key={urllib.parse.quote(api_key)}"
     body: dict = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.8},
@@ -69,8 +69,21 @@ def call_gemini(prompt: str, *, system: str = "", json_mode: bool = False) -> st
         body["generationConfig"]["responseMimeType"] = "application/json"
     if system:
         body["systemInstruction"] = {"parts": [{"text": system}]}
-    data = http_json(url, method="POST", payload=body)
-    return data["candidates"][0]["content"]["parts"][0]["text"]
+
+    candidates = [GEMINI_MODEL] + [m for m in FALLBACK_MODELS if m != GEMINI_MODEL]
+    last_err: Exception | None = None
+    for model in candidates:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(api_key)}"
+        try:
+            data = http_json(url, method="POST", payload=body)
+            return data["candidates"][0]["content"]["parts"][0]["text"]
+        except urllib.error.HTTPError as exc:
+            last_err = exc
+            if exc.code == 404:
+                print(f"[warn] model {model} returned 404, trying fallback...")
+                continue
+            raise
+    raise RuntimeError(f"All Gemini models failed: {last_err}")
 
 
 def parse_json_loose(text: str) -> dict:
