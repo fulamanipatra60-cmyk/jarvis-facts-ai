@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5" />
+  <meta name="theme-color" content="#0F1114" />
+  <meta name="description" content="Jarvis Facts AI — ₹0 Free Mobile AI Assistant for Hinglish Facts YouTube Shorts. Auto-research, pure voiceover scripts, direct upload & smart comment replies." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Jarvis Facts AI — YouTube Shorts Assistant</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <!-- Google Identity Services (Free Client-Side OAuth for YouTube Data API v3) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icons/icon.svg" alt="Jarvis icon" class="brand-icon" />
+        <div class="brand-text">
+          <div class="brand-title">Jarvis</div>
+          <div class="brand-sub" id="statusBadge">Demo Mode · ₹0 Setup</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnQuickVoice" class="icon-btn" title="Voice command (Hey Jarvis)" aria-label="Voice Command">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        </button>
+        <button id="btnTheme" class="icon-btn" title="Theme badlo" aria-label="Toggle theme">
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="content" id="mainContent">
+
+      <!-- ============ TAB 1: AAJ (DAILY BRIEF) ============ -->
+      <section class="tab-panel active" id="tab-home" aria-label="Daily Brief">
+        <div class="greeting-block">
+          <h1 id="greetingTitle">Good morning, Creator</h1>
+          <p class="muted" id="greetingSub">Aaj ka viral Hinglish fact ready hai — tum bas voiceover & motion graphics karo, baaki Jarvis dekh lega.</p>
+        </div>
+
+        <div class="kpi-row">
+          <button class="kpi-card" data-jump="tab-manage" data-sub="comments">
+            <span class="kpi-val" id="kpiPending">2</span>
+            <span class="kpi-label">Permission</span>
+          </button>
+          <button class="kpi-card" data-jump="tab-manage" data-sub="comments">
+            <span class="kpi-val accent-green" id="kpiAutoReplied">3</span>
+            <span class="kpi-label">Auto-Replied</span>
+          </button>
+          <button class="kpi-card" data-jump="tab-script">
+            <span class="kpi-val accent-amber" id="kpiDuration">38s</span>
+            <span class="kpi-label">Today's Short</span>
+          </button>
+        </div>
+
+        <article class="card brief-card">
+          <div class="card-head">
+            <div>
+              <span class="chip chip-amber" id="briefCategory">Psychology & Human Brain</span>
+              <h2 id="briefTopic" class="brief-title">Loading today's viral fact...</h2>
+            </div>
+          </div>
+          <p class="muted small" id="briefReason"></p>
+
+          <div class="hook-box">
+            <div class="label-sm">Top Opening Hook (First 3 sec)</div>
+            <p id="briefHook"></p>
+          </div>
+
+          <div class="script-preview" id="briefScriptPreview"></div>
+
+          <div class="action-row">
+            <button class="btn btn-primary" id="btnUseBrief">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              Full Script Kholo
+            </button>
+            <button class="btn btn-secondary" id="btnRefreshBrief">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
+              Naya Topic
+            </button>
+          </div>
+        </article>
+
+        <article class="card" id="channelCard">
+          <div class="card-head">
+            <h3>YouTube Channel Status</h3>
+            <span class="chip" id="ytConnChip">Not Connected</span>
+          </div>
+          <div id="channelStatsWrap" class="muted small">
+            Apna FREE YouTube API OAuth connect karte hi yahan subscribers, total views aur latest Shorts performance live dikhega.
+          </div>
+          <div class="action-row mt-sm">
+            <button class="btn btn-ghost" data-jump="tab-jarvis" data-sub="setup">
+              ₹0 Free Setup Guide Kholo →
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- ============ TAB 2: SCRIPT STUDIO ============ -->
+      <section class="tab-panel" id="tab-script" aria-label="Script Generator">
+        <div class="section-head">
+          <h2>Hinglish Facts Script</h2>
+          <p class="muted small">Pure voiceover script — <strong>zero editing tips</strong>, edit tumhare upar!</p>
+        </div>
+
+        <article class="card">
+          <div class="field">
+            <label for="scriptTopic">Topic (khali chhodo to Jarvis khud viral topic dhundhega)</label>
+            <input type="text" id="scriptTopic" placeholder="e.g. Bermuda triangle ka asli sach, ya khali chhodo..." />
+          </div>
+
+          <div class="field">
+            <label>Facts Category</label>
+            <div class="chip-grid" id="categoryChips">
+              <button type="button" class="select-chip active" data-cat="Mix / Auto">Auto Mix</button>
+              <button type="button" class="select-chip" data-cat="Science, Space & Tech">Science / Space</button>
+              <button type="button" class="select-chip" data-cat="Psychology & Human Brain">Psychology</button>
+              <button type="button" class="select-chip" data-cat="Mystery, Dark & Unsolved">Mystery / Dark</button>
+              <button type="button" class="select-chip" data-cat="History & World / Country">History / World</button>
+              <button type="button" class="select-chip" data-cat="Random Mind-Blowing / Trending">Mind-Blowing</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Target Length <span class="muted">(default 30–45s taaki log bore na hon)</span></label>
+            <div class="seg-control" id="durationControl">
+              <button type="button" class="seg-btn active" data-dur="auto">Auto (30–45s)</button>
+              <button type="button" class="seg-btn" data-dur="30">~30s</button>
+              <button type="button" class="seg-btn" data-dur="45">~45s</button>
+              <button type="button" class="seg-btn" data-dur="60">Max 60s</button>
+            </div>
+            <label class="switch-row mt-sm" id="longModeRow">
+              <span>Future Long Video Mode (3–5 min)</span>
+              <input type="checkbox" id="toggleLongMode" />
+              <span class="switch-ui"></span>
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button class="btn btn-primary full" id="btnGenScript">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Viral Hinglish Script Banao
+            </button>
+          </div>
+        </article>
+
+        <!-- Script Output Card -->
+        <article class="card" id="scriptOutputCard">
+          <div class="card-head">
+            <div>
+              <span class="chip chip-amber" id="outCat">Psychology</span>
+              <span class="chip" id="outTiming">38s · 96 words</span>
+            </div>
+            <button class="btn-link" id="btnCopyScript">Copy Script</button>
+          </div>
+
+          <h3 id="outTopic" class="mb-xs">Spotlight Effect</h3>
+
+          <div class="label-sm mt-sm">Hook Options (Best wala choose karo)</div>
+          <ul class="hook-list" id="outHooks"></ul>
+
+          <div class="label-sm mt-sm">Clean Voiceover Script (Phone se seedha record karo)</div>
+          <textarea id="outScriptText" rows="9" class="script-textarea" aria-label="Voiceover script"></textarea>
+          <div class="script-meta-bar">
+            <span id="liveWordCount" class="mono small muted">96 words · ~38 sec</span>
+            <button class="btn-link" id="btnAuditScript">Mistake Check</button>
+          </div>
+          <div id="auditResultBox" class="info-box hidden"></div>
+
+          <div class="fact-box mt-sm">
+            <div class="label-sm">Fact-Check Source (No Fake Facts)</div>
+            <p id="outFactCheck" class="small"></p>
+          </div>
+
+          <div class="seo-block mt-sm">
+            <div class="label-sm">SEO Title, Description, Tags & Thumbnail Text</div>
+            <div class="copy-item">
+              <div class="small muted">Best Title</div>
+              <div class="copy-row"><span id="outTitle"></span><button class="btn-mini" data-copy="outTitle">Copy</button></div>
+            </div>
+            <div class="copy-item">
+              <div class="small muted">Thumbnail Text (Short & Bold)</div>
+              <div class="copy-row"><span id="outThumbText" class="mono"></span><button class="btn-mini" data-copy="outThumbText">Copy</button></div>
+            </div>
+            <div class="copy-item">
+              <div class="small muted">Tags</div>
+              <div class="copy-row"><span id="outTags" class="small"></span><button class="btn-mini" data-copy="outTags">Copy</button></div>
+            </div>
+          </div>
+
+          <div class="action-row mt-md">
+            <button class="btn btn-primary full" id="btnSendToUpload">
+              Upload Tab Mein Bhejo (SEO Auto-Fill) →
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- ============ TAB 3: UPLOAD ============ -->
+      <section class="tab-panel" id="tab-upload" aria-label="Upload Video">
+        <div class="section-head">
+          <h2>Upload to YouTube</h2>
+          <p class="muted small">Video edit & thumbnail tum do — title, description, tags & upload Jarvis karega.</p>
+        </div>
+
+        <article class="card">
+          <div class="file-pick-grid">
+            <label class="file-drop" id="videoDropLabel">
+              <input type="file" id="inputVideoFile" accept="video/*" hidden />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+              <strong id="videoFileName">Video Select Karo</strong>
+              <span class="small muted" id="videoFileMeta">Gallery se Short (.mp4 / .mov)</span>
+            </label>
+
+            <label class="file-drop" id="thumbDropLabel">
+              <input type="file" id="inputThumbFile" accept="image/*" hidden />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <strong id="thumbFileName">Thumbnail (Optional)</strong>
+              <span class="small muted" id="thumbFileMeta">.jpg / .png image</span>
+            </label>
+          </div>
+
+          <div id="videoCheckResult" class="info-box hidden mt-sm"></div>
+          <img id="thumbPreview" class="thumb-preview hidden mt-sm" alt="Thumbnail preview" />
+        </article>
+
+        <article class="card">
+          <div class="field">
+            <label for="upTitle">Title</label>
+            <input type="text" id="upTitle" maxlength="100" placeholder="High-CTR title..." />
+            <div class="char-count" id="upTitleCount">0 / 100</div>
+          </div>
+
+          <div class="field">
+            <label for="upDesc">Description</label>
+            <textarea id="upDesc" rows="5" placeholder="Video description + hashtags + fact source..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="upTags">Tags (comma se separated)</label>
+            <input type="text" id="upTags" placeholder="facts in hindi, shorts, hinglish facts..." />
+          </div>
+
+          <div class="two-col">
+            <div class="field">
+              <label for="upCategory">Category</label>
+              <select id="upCategory">
+                <option value="27" selected>Education (Facts Best)</option>
+                <option value="24">Entertainment</option>
+                <option value="28">Science & Tech</option>
+                <option value="22">People & Blogs</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="upPrivacy">Visibility</label>
+              <select id="upPrivacy">
+                <option value="private" selected>Private (Safe Default)</option>
+                <option value="unlisted">Unlisted</option>
+                <option value="public">Public (Verified App)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="note-banner">
+            <strong>Honest Note:</strong> Personal unverified YouTube API se uploaded video automatically <strong>Private</strong> rehta hai — upload complete hote hi Jarvis direct YouTube Studio link dega, jahan 5 second mein <strong>Public</strong> click kar sakte ho.
+          </div>
+
+          <div id="uploadProgressWrap" class="hidden mt-md">
+            <div class="progress-bar"><div class="progress-fill" id="uploadProgressFill"></div></div>
+            <p class="small muted mt-xs" id="uploadStatusText">Preparing upload...</p>
+          </div>
+
+          <div class="action-row mt-md">
+            <button class="btn btn-primary full" id="btnUploadYT">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              YouTube Par Upload Karo
+            </button>
+          </div>
+          <div id="uploadSuccessBox" class="success-box hidden mt-sm"></div>
+        </article>
+      </section>
+
+      <!-- ============ TAB 4: MANAGE (RESEARCH + SMART COMMENTS) ============ -->
+      <section class="tab-panel" id="tab-manage" aria-label="Research and Comments">
+        <div class="subtab-bar">
+          <button class="subtab active" data-subtab="comments">Smart Comments</button>
+          <button class="subtab" data-subtab="research">Research Mode</button>
+        </div>
+
+        <!-- Subtab: Smart Comments -->
+        <div id="sub-comments" class="subtab-panel active">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3>Auto-Pilot Comment Replies</h3>
+                <p class="small muted">Question/funny/praise ka reply auto hoga. <strong>Sirf unclear language ya sensitive</strong> comments pe permission mangega.</p>
+              </div>
+              <label class="switch-inline">
+                <input type="checkbox" id="toggleAutoComments" checked />
+                <span class="switch-ui"></span>
+              </label>
+            </div>
+            <div class="action-row mt-sm">
+              <button class="btn btn-secondary full" id="btnSyncComments">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
+                New Comments Check & Process Karo
+              </button>
+            </div>
+          </article>
+
+          <div class="group-title">
+            <span>Permission Chahiye</span>
+            <span class="badge badge-rose" id="pendingCountBadge">2</span>
+          </div>
+          <div id="pendingCommentsList" class="stack"></div>
+
+          <div class="group-title mt-md">
+            <span>Auto-Replied Log</span>
+            <span class="badge badge-green" id="repliedCountBadge">3</span>
+          </div>
+          <div id="autoRepliedList" class="stack"></div>
+        </div>
+
+        <!-- Subtab: Research Mode -->
+        <div id="sub-research" class="subtab-panel">
+          <article class="card">
+            <h3>Cross-Platform Research Mode</h3>
+            <p class="small muted mb-sm">Dekho koi bhi topic <strong>YouTube Shorts, Instagram Reels & Facebook Reels</strong> par kaisa perform karega aur log kyun skip kar sakte hain.</p>
+            <div class="field">
+              <input type="text" id="researchQuery" placeholder="Topic ya apni script ka idea likho..." />
+            </div>
+            <button class="btn btn-primary full" id="btnRunResearch">
+              Deep Research Chalao
+            </button>
+          </article>
+
+          <div id="researchResults" class="stack mt-sm"></div>
+        </div>
+      </section>
+
+      <!-- ============ TAB 5: JARVIS CHAT + ₹0 SETUP ============ -->
+      <section class="tab-panel" id="tab-jarvis" aria-label="Jarvis Chat and Setup">
+        <div class="subtab-bar">
+          <button class="subtab active" data-subtab="chat">Jarvis Chat</button>
+          <button class="subtab" data-subtab="setup">₹0 Setup Guide</button>
+        </div>
+
+        <!-- Subtab: Chat -->
+        <div id="sub-chat" class="subtab-panel active">
+          <div class="chat-box" id="chatMessages"></div>
+          <div class="chat-quick-row">
+            <button class="quick-pill" data-prompt="Aaj ke liye 3 dark mystery facts topic do">3 Mystery Ideas</button>
+            <button class="quick-pill" data-prompt="Shorts mein viewers pehle 2 second mein swipe kyun karte hain?">Hook Fix Tips</button>
+            <button class="quick-pill" data-prompt="YouTube Shorts vs Instagram Reels algorithm farak batao">YT vs Insta</button>
+          </div>
+          <div class="chat-input-bar">
+            <button id="btnChatMic" class="icon-btn mic-btn" title="Bol kar pucho" aria-label="Speak">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            </button>
+            <input type="text" id="chatInput" placeholder="Jarvis se Hinglish mein kuch bhi pucho..." />
+            <button id="btnChatSend" class="icon-btn send-btn" aria-label="Send">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+          <div class="voice-hint muted small">
+            <label class="switch-row">
+              <span>Jarvis jawab bol kar sunaye (Voice Reply)</span>
+              <input type="checkbox" id="toggleSpeakReply" />
+              <span class="switch-ui"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Subtab: ₹0 Setup Guide -->
+        <div id="sub-setup" class="subtab-panel">
+          <article class="card">
+            <h3>1. FREE Gemini API Key (₹0, No Card)</h3>
+            <ol class="steps-list">
+              <li>Chrome mein <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> kholo aur apni Gmail se login karo.</li>
+              <li><strong>Create API key</strong> tap karo aur key copy kar lo (no credit card!).</li>
+              <li>Neeche paste karke <strong>Save & Test</strong> dabao:</li>
+            </ol>
+            <div class="field mt-sm">
+              <label for="cfgGeminiKey">Gemini API Key (sirf tumhare phone mein save rahegi)</label>
+              <input type="password" id="cfgGeminiKey" placeholder="AIzaSy..." autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="cfgGeminiModel">Free Model</label>
+              <select id="cfgGeminiModel">
+                <option value="gemini-2.5-flash" selected>gemini-2.5-flash (Fast & Best Free)</option>
+                <option value="gemini-2.0-flash">gemini-2.0-flash (Backup Free)</option>
+                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Super Light Quota)</option>
+              </select>
+            </div>
+            <button class="btn btn-primary full" id="btnSaveGemini">Save & Test Gemini Key</button>
+            <div id="geminiTestStatus" class="small muted mt-xs"></div>
+          </article>
+
+          <article class="card">
+            <h3>2. FREE YouTube API Connect (₹0, No Billing)</h3>
+            <ol class="steps-list">
+              <li>Chrome mein <strong>Desktop site</strong> ON karke <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> kholo (billing skip karo).</li>
+              <li>Naya Project banao (e.g. <em>Jarvis Facts</em>) → <strong>APIs & Services → Library</strong> → <strong>YouTube Data API v3</strong> enable karo.</li>
+              <li><strong>OAuth consent screen</strong> → External → apna Gmail <strong>Test Users</strong> mein add karo (bahut zaroori!).</li>
+              <li><strong>Credentials → Create OAuth client ID</strong> → Web application → <em>Authorized JavaScript origins</em> mein apna GitHub Pages URL daalo → Client ID copy karo.</li>
+            </ol>
+            <div class="field mt-sm">
+              <label for="cfgYtClientId">Google OAuth Client ID</label>
+              <input type="text" id="cfgYtClientId" placeholder="xxxx.apps.googleusercontent.com" />
+            </div>
+            <div class="field">
+              <label for="cfgYtApiKey">YouTube Data API Key (Research Search ke liye optional)</label>
+              <input type="password" id="cfgYtApiKey" placeholder="AIzaSy..." autocomplete="off" />
+            </div>
+            <div class="action-row">
+              <button class="btn btn-primary full" id="btnConnectYouTube">Save & Connect YouTube</button>
+            </div>
+            <div id="ytAuthStatus" class="small muted mt-xs"></div>
+          </article>
+
+          <article class="card">
+            <h3>3. Android Home Screen & 24/7 Free Bot</h3>
+            <p class="small muted">
+              Ye project <strong>GitHub Pages (₹0)</strong> par host karke Chrome menu → <strong>Add to Home screen</strong> karo — real app ban jayega! Aur optional <strong>GitHub Actions (₹0)</strong> ON karne se Jarvis roz subah 7 baje khud script bana kar aur har 2 ghante comments reply kar dega — phone band ho tab bhi.
+            </p>
+            <div class="action-row mt-sm">
+              <button class="btn btn-secondary" id="btnClearAllData">Reset Local Keys</button>
+              <button class="btn btn-ghost" id="btnInstallPwa" style="display:none;">Install App</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Voice Listening Overlay -->
+    <div id="voiceOverlay" class="voice-overlay hidden" role="dialog" aria-label="Jarvis listening">
+      <div class="voice-sheet">
+        <div class="pulse-ring"></div>
+        <h3 id="voiceStateText">Bolo boss, Jarvis sun raha hai...</h3>
+        <p id="voiceTranscript" class="muted small">"Aaj ka script banao" ya "Kitne comments pending hain?"</p>
+        <button class="btn btn-secondary mt-md" id="btnCloseVoice">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Bottom Thumb Navigation (Android First) -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-tab="tab-home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Aaj</span>
+      </button>
+      <button class="nav-item" data-tab="tab-script">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Script</span>
+      </button>
+      <button class="nav-item" data-tab="tab-upload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Upload</span>
+      </button>
+      <button class="nav-item" data-tab="tab-manage">
+        <span class="nav-dot" id="navDotComments"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Manage</span>
+      </button>
+      <button class="nav-item" data-tab="tab-jarvis">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Jarvis</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

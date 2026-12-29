@@ -1,0 +1,1300 @@
+/* Jarvis Facts AI — ₹0 Free Mobile PWA for Hinglish Facts YouTube Shorts */
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'jarvis_facts_ai_state_v1';
+  const YT_SCOPES = [
+    'https://www.googleapis.com/auth/youtube.upload',
+    'https://www.googleapis.com/auth/youtube.force-ssl',
+    'https://www.googleapis.com/auth/youtube.readonly'
+  ].join(' ');
+
+  const FALLBACK_FACTS = [
+    {
+      category: 'Science, Space & Tech',
+      topic: 'Venus par ek din uske ek saal se bhi bada hota hai',
+      viral_reason: 'Instant shock contrast — mind immediately rukta hai jab "din > saal" sunta hai.',
+      hooks: [
+        'Kya tum maanoge ek planet aisa hai jahan 1 din, 1 saal se bhi lamba hai?',
+        'Agar tum Venus par paida hote, to apna birthday har roz manate — suno kaise.',
+        'Space ka sabse ajeeb planet Earth nahi, Venus hai — aur ye fact prove karta hai.'
+      ],
+      script: 'Kya tum maanoge ek planet aisa hai jahan 1 din, 1 saal se bhi lamba hai?\n\nVenus apni axis par itna slow ghoomta hai ki ek full rotation — matlab 1 din — lagbhag 243 Earth days ka hota hai. Lekin woh Sun ka poora chakkar sirf 225 Earth days mein laga leta hai!\n\nMatlab Venus pe uska saal pehle khatam ho jata hai, aur din baad mein.\n\nAur twist ye hai ki Venus ulta ghoomta hai — wahan Sun West se ugta hai aur East mein doobta hai.\n\nComment mein batao, tum kis planet par ek din rehna chahoge?',
+      fact_check: 'Source: NASA Solar System Exploration — Venus sidereal rotation period is ~243 Earth days (retrograde), orbital period is ~225 Earth days.',
+      titles: [
+        'Is Planet Par 1 Din, 1 Saal Se Bhi Bada Hai! 🤯 #shorts',
+        'Venus Ka Ye Fact NASA Ne Bataya — Mind Blown #space',
+        'Yahan Suraj Ulta Ugta Hai! 🌞 #facts #shorts'
+      ],
+      description: 'Space ka sabse ajeeb planet Venus! Jahan 1 din (243 Earth days), 1 saal (225 Earth days) se bhi lamba hota hai.\n\nSource: NASA Solar System Exploration\n\n#spacefacts #venus #factsinhindi #hinglishfacts #shorts #science',
+      tags: 'space facts, venus fact, hinglish facts, science facts, nasa facts, facts in hindi, youtube shorts india',
+      hashtags: '#spacefacts #venus #shorts #science #hinglishfacts',
+      thumbnail_text: '1 DIN > 1 SAAL?!',
+      cross_platform: {
+        youtube_shorts: { score: 90, note: 'Strong paradox hook + simple comparison works great in 35s.' },
+        instagram_reels: { score: 86, note: 'Visual space lovers share heavily; clean bold title helps.' },
+        facebook_reels: { score: 84, note: 'Curiosity science facts perform consistently across ages.' }
+      }
+    },
+    {
+      category: 'Mystery, Dark & Unsolved',
+      topic: 'Point Nemo — duniya ki sabse akeli jagah jahan astronauts zyada paas hote hain',
+      viral_reason: 'Eerie, dramatic, visual-friendly mystery fact — insane completion rate.',
+      hooks: [
+        'Earth par ek aisi jagah hai jahan se sabse paas insaan zameen par nahi, space mein hai.',
+        'Agar tum is ocean point par phas jao, to sabse close insaan 400 km upar milega.',
+        'Google Maps mein ye jagah almost khali dikhti hai — aur NASA ise spacecraft graveyard bolta hai.'
+      ],
+      script: 'Earth par ek aisi jagah hai jahan se sabse paas insaan zameen par nahi, space mein hai.\n\nIsse kehte hain Point Nemo — South Pacific Ocean mein Earth ka sabse door-daraaz point. Yahan se sabse nazdeeki zameen 2,688 kilometers door hai.\n\nLekin jab International Space Station upar se guzarta hai, to astronauts sirf 400 km door hote hain!\n\nItna sunsaan hai ye area ki space agencies purane satellites aur rockets yahin samundar mein gira deti hain.\n\nSach batao, kya tum yahan raat bhar akela ruk sakte ho?',
+      fact_check: 'Source: NOAA (National Oceanic and Atmospheric Administration) — Point Nemo (48°52.6′S 123°23.6′W) is ~2,688 km from the nearest landmass; ISS orbits ~400 km above Earth.',
+      titles: [
+        'Duniya Ki Sabse Akeli Jagah — Point Nemo 😨 #shorts',
+        'Yahan Insaan Nahi, Space Station Zyada Paas Hai! #mystery',
+        'NASA Ka Secret Spacecraft Graveyard 🌊 #facts'
+      ],
+      description: 'Point Nemo — Earth ki sabse sunsaan jagah jahan se nearest insaan ISS par hote hain!\n\nSource: NOAA\n\n#pointnemo #mysteryfacts #darkfacts #hinglishfacts #shorts',
+      tags: 'point nemo, mystery facts, dark facts, spacecraft graveyard, hinglish facts, shorts india, ocean facts',
+      hashtags: '#pointnemo #mystery #darkfacts #shorts #facts',
+      thumbnail_text: 'NO HUMANS HERE',
+      cross_platform: {
+        youtube_shorts: { score: 94, note: 'Unbelievable geography + dark mystery tone = top retention.' },
+        instagram_reels: { score: 91, note: 'High save & DM-share value for curious audiences.' },
+        facebook_reels: { score: 87, note: 'Mystery/ocean facts get huge comment engagement.' }
+      }
+    },
+    {
+      category: 'History & World / Country',
+      topic: 'Japan mein ek aisa train station tha jo sirf 1 schoolgirl ke liye chalta raha',
+      viral_reason: 'Heartwarming true story + viral Japan fascination — strong shares & saves.',
+      hooks: [
+        'Ek poori train sirf ek ladki ke liye roz chalti rahi — ye kahani bilkul asli hai.',
+        'Socho koi desh itna serious ho education ko lekar ki ek student ke liye station khula rakhe.',
+        'Japan ke is band hone wale station ka secret jaankar tum smile karoge.'
+      ],
+      script: 'Ek poori train sirf ek ladki ke liye roz chalti rahi — ye kahani bilkul asli hai.\n\nJapan ke Hokkaido mein Kami-Shirataki station band hone wala tha kyunki wahan koi passenger nahi bacha tha. Sirf ek high-school girl roz wahan se school jaati thi.\n\nJapan Railways ne station band karne ka decision rok diya — sirf uske school timing ke hisaab se din mein do train chalai gayi.\n\nAur jaise hi March 2016 mein uska graduation hua, ussi din station hamesha ke liye band kar diya gaya.\n\nYe hota hai system ka asli dedication. Comment mein Japan ke liye ek word likho!',
+      fact_check: 'Source: Widely documented 2016 JR Hokkaido reporting (Note: JR clarified trains served a few students/timetables adjusted for the line before March 2016 closure; avoid exaggerating beyond official reporting).',
+      titles: [
+        'Sirf 1 Student Ke Liye Chalti Rahi Poori Train! 🇯🇵 #shorts',
+        'Japan Ka Sabse Emotional Railway Fact ❤️ #facts',
+        'Graduation Ke Din Band Hua Station! #history'
+      ],
+      description: 'Japan ke Kami-Shirataki station ki inspiring kahani — jo 2016 mein graduation tak students ke liye chalta raha.\n\n#japanfacts #historyfacts #inspiring #hinglishfacts #shorts',
+      tags: 'japan facts, inspiring facts, history facts, train station japan, hinglish facts, shorts',
+      hashtags: '#japanfacts #facts #shorts #inspiring #history',
+      thumbnail_text: 'SIRF 1 STUDENT!',
+      cross_platform: {
+        youtube_shorts: { score: 89, note: 'Emotional storytelling keeps viewers till the ending payoff.' },
+        instagram_reels: { score: 93, note: 'Huge save + WhatsApp/story repost potential.' },
+        facebook_reels: { score: 92, note: 'Emotional + educational Japan stories crush Facebook Reels.' }
+      }
+    }
+  ];
+
+  // App state persisted locally on the phone
+  const defaultState = {
+    theme: 'dark',
+    geminiKey: '',
+    geminiModel: 'gemini-2.5-flash',
+    ytClientId: '',
+    ytApiKey: '',
+    autoComments: true,
+    speakReply: false,
+    longMode: false,
+    selectedCategory: 'Mix / Auto',
+    selectedDuration: 'auto',
+    dailyBrief: null,
+    currentScript: null,
+    pendingComments: [],
+    autoReplied: [],
+    chatHistory: [
+      {
+        role: 'jarvis',
+        text: 'Haan boss, namaste! Main Jarvis hoon — tumhara ₹0 free YouTube Facts assistant.\n\nTum sirf voiceover & motion graphics par dhyan do (aur padhai sambhalo!). Daily research, high-retention Hinglish script, upload metadata aur smart comment replies main dekh lunga.\n\nAaj kya karna hai? Koi topic soch rahe ho ya seedha naya viral fact script nikalun?'
+      }
+    ]
+  };
+
+  let state = loadState();
+  let ytAccessToken = '';
+  let ytChannelId = '';
+  let ytChannelInfo = null;
+  let tokenClient = null;
+  let selectedVideoFile = null;
+  let selectedThumbFile = null;
+  let deferredInstallPrompt = null;
+  let recognition = null;
+  let fallbackIndex = 0;
+
+  // Helpers
+  const $ = (id) => document.getElementById(id);
+  const esc = (str) => String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(defaultState);
+      return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+    } catch {
+      return structuredClone(defaultState);
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch { /* ignore quota */ }
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+  }
+
+  function wordCount(text) {
+    return (text || '').trim().split(/\s+/).filter(Boolean).length;
+  }
+
+  function estimateSeconds(words) {
+    // Natural Hinglish narration pacing ~2.55 words/sec
+    return Math.max(1, Math.round(words / 2.55));
+  }
+
+  function updateConnectionBadge() {
+    const badge = $('statusBadge');
+    const hasGemini = Boolean(state.geminiKey);
+    const hasYT = Boolean(ytAccessToken);
+    if (hasGemini && hasYT) {
+      badge.textContent = 'Live · Gemini + YouTube ON';
+      badge.style.color = 'var(--green)';
+    } else if (hasGemini) {
+      badge.textContent = 'Gemini Live · YT Connect Pending';
+      badge.style.color = 'var(--amber)';
+    } else {
+      badge.textContent = 'Demo Mode · ₹0 Setup';
+      badge.style.color = 'var(--muted)';
+    }
+  }
+
+  // Navigation
+  function switchTab(tabId, subtab) {
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach((b) => b.classList.remove('active'));
+    const panel = $(tabId);
+    if (panel) panel.classList.add('active');
+    const navBtn = document.querySelector(`.nav-item[data-tab="${tabId}"]`);
+    if (navBtn) navBtn.classList.add('active');
+
+    if (subtab) {
+      const targetPanel = $(tabId);
+      if (targetPanel) {
+        targetPanel.querySelectorAll('.subtab').forEach((s) => s.classList.remove('active'));
+        targetPanel.querySelectorAll('.subtab-panel').forEach((s) => s.classList.remove('active'));
+        const sBtn = targetPanel.querySelector(`.subtab[data-subtab="${subtab}"]`);
+        const sPanel = $(`sub-${subtab}`);
+        if (sBtn) sBtn.classList.add('active');
+        if (sPanel) sPanel.classList.add('active');
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  // Gemini API Wrapper (Client-side Free Tier)
+  async function callGemini(prompt, { system = '', jsonMode = false } = {}) {
+    if (!state.geminiKey) {
+      throw new Error('NO_GEMINI_KEY');
+    }
+    const model = state.geminiModel || 'gemini-2.5-flash';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+    const body = {
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.8,
+        ...(jsonMode ? { responseMimeType: 'application/json' } : {})
+      }
+    };
+    if (system) {
+      body.systemInstruction = { parts: [{ text: system }] };
+    }
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Gemini error (${res.status}): ${errText.slice(0, 180)}`);
+    }
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) throw new Error('Gemini ne blank response diya.');
+    return text;
+  }
+
+  function safeParseJson(str) {
+    const cleaned = str.trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+    return JSON.parse(cleaned);
+  }
+
+  // YouTube Helper: search trending facts for live research
+  async function searchYouTubeTrends(query) {
+    const key = state.ytApiKey || state.geminiKey; // Note: only works if user enabled YT Data API on that key
+    const authHeader = ytAccessToken ? { Authorization: `Bearer ${ytAccessToken}` } : {};
+    const q = encodeURIComponent(query || 'amazing facts hindi shorts');
+    const url = ytAccessToken
+      ? `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=viewCount&maxResults=6&q=${q}&relevanceLanguage=hi`
+      : `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=viewCount&maxResults=6&q=${q}&relevanceLanguage=hi&key=${encodeURIComponent(key)}`;
+
+    if (!ytAccessToken && !state.ytApiKey) return [];
+    try {
+      const res = await fetch(url, { headers: authHeader });
+      if (!res.ok) return [];
+      const data = await res.json();
+      return (data.items || []).map((i) => ({
+        title: i.snippet?.title,
+        channel: i.snippet?.channelTitle,
+        publishedAt: (i.snippet?.publishedAt || '').slice(0, 10)
+      }));
+    } catch {
+      return [];
+    }
+  }
+
+  // Load seed data from ./data/*.json (also picks up GitHub Actions updates automatically!)
+  async function loadSeedData() {
+    try {
+      const [briefRes, commRes] = await Promise.allSettled([
+        fetch('./data/daily_brief.json', { cache: 'no-store' }),
+        fetch('./data/pending_comments.json', { cache: 'no-store' })
+      ]);
+      if (briefRes.status === 'fulfilled' && briefRes.value.ok) {
+        const brief = await briefRes.value.json();
+        if (!state.dailyBrief || brief.generated_at > (state.dailyBrief.generated_at || '')) {
+          state.dailyBrief = brief;
+        }
+      }
+      if (commRes.status === 'fulfilled' && commRes.value.ok) {
+        const comm = await commRes.value.json();
+        if (state.pendingComments.length === 0 && state.autoReplied.length === 0) {
+          state.pendingComments = comm.pending_review || [];
+          state.autoReplied = comm.auto_replied || [];
+        }
+      }
+    } catch { /* fallback below */ }
+
+    if (!state.dailyBrief) state.dailyBrief = FALLBACK_FACTS[0];
+    if (!state.currentScript) state.currentScript = state.dailyBrief;
+    saveState();
+  }
+
+  // Renderers
+  function renderGreeting() {
+    const h = new Date().getHours();
+    const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    $('greetingTitle').textContent = `${greet}, Boss`;
+  }
+
+  function renderBrief() {
+    const b = state.dailyBrief || FALLBACK_FACTS[0];
+    $('briefCategory').textContent = b.category || 'Facts';
+    $('briefTopic').textContent = b.topic || '';
+    $('briefReason').textContent = b.viral_reason || '';
+    $('briefHook').textContent = (b.hooks && b.hooks[0]) || '';
+    $('briefScriptPreview').textContent = b.script || '';
+    const wc = wordCount(b.script);
+    const sec = b.estimated_seconds || estimateSeconds(wc);
+    $('kpiDuration').textContent = `${sec}s`;
+  }
+
+  function renderScript(s) {
+    if (!s) return;
+    state.currentScript = s;
+    const wc = wordCount(s.script);
+    const sec = s.estimated_seconds || estimateSeconds(wc);
+    $('outCat').textContent = s.category || 'Facts';
+    $('outTiming').textContent = `${sec}s · ${wc} words`;
+    $('outTopic').textContent = s.topic || 'Hinglish Fact';
+    $('outHooks').innerHTML = (s.hooks || []).map((h) => `<li>${esc(h)}</li>`).join('');
+    $('outScriptText').value = s.script || '';
+    $('liveWordCount').textContent = `${wc} words · ~${sec} sec`;
+    $('outFactCheck').textContent = s.fact_check || 'Always verify before recording.';
+    $('outTitle').textContent = (s.titles && s.titles[0]) || s.topic || '';
+    $('outThumbText').textContent = s.thumbnail_text || '';
+    $('outTags').textContent = s.tags || '';
+    $('auditResultBox').classList.add('hidden');
+  }
+
+  function renderComments() {
+    const pending = state.pendingComments || [];
+    const replied = state.autoReplied || [];
+
+    $('kpiPending').textContent = pending.length;
+    $('kpiAutoReplied').textContent = replied.length;
+    $('pendingCountBadge').textContent = pending.length;
+    $('repliedCountBadge').textContent = replied.length;
+    $('navDotComments').style.display = pending.length > 0 ? 'block' : 'none';
+
+    const pWrap = $('pendingCommentsList');
+    if (pending.length === 0) {
+      pWrap.innerHTML = `<div class="card small muted" style="text-align:center;">Koi unclear ya sensitive comment pending nahi hai — sab chill hai! 🎉</div>`;
+    } else {
+      pWrap.innerHTML = pending.map((c) => `
+        <div class="comment-card" data-cid="${esc(c.id)}">
+          <div class="comment-meta">
+            <span class="comment-author">${esc(c.author)}</span>
+            <span class="chip chip-rose">${esc(c.detected_intent === 'unclear_language' ? 'Language Unclear' : 'Permission')}</span>
+          </div>
+          <div class="small muted mb-xs">${esc(c.video_title || '')} · ${esc(c.timestamp || '')}</div>
+          <div class="comment-text">"${esc(c.text)}"</div>
+          <div class="small muted mb-xs"><strong>Kyun roka:</strong> ${esc(c.reason || 'Confirm needed')}</div>
+          <div class="field" style="margin-bottom:8px;">
+            <input type="text" class="reply-draft-input" value="${esc(c.suggested_reply || '')}" placeholder="Reply edit karo..." />
+          </div>
+          <div class="action-row">
+            <button class="btn btn-success btn-approve-comment" data-cid="${esc(c.id)}">Approve & Reply</button>
+            <button class="btn btn-danger btn-skip-comment" data-cid="${esc(c.id)}">Skip</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    const rWrap = $('autoRepliedList');
+    if (replied.length === 0) {
+      rWrap.innerHTML = `<div class="card small muted" style="text-align:center;">Abhi koi auto-reply log nahi hai.</div>`;
+    } else {
+      rWrap.innerHTML = replied.map((c) => {
+        const chipCls = c.detected_intent === 'funny' ? 'chip-amber' : c.detected_intent === 'question' ? 'chip-sky' : 'chip-green';
+        return `
+        <div class="comment-card">
+          <div class="comment-meta">
+            <span class="comment-author">${esc(c.author)}</span>
+            <span class="chip ${chipCls}">${esc(c.detected_intent || 'auto')}</span>
+          </div>
+          <div class="comment-text">"${esc(c.text)}"</div>
+          <div class="comment-reply-box"><strong>Jarvis replied:</strong> ${esc(c.reply_sent)}</div>
+          <div class="small muted">${esc(c.video_title || '')} · ${esc(c.timestamp || '')}</div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  function renderChat() {
+    const box = $('chatMessages');
+    box.innerHTML = state.chatHistory.map((m) =>
+      `<div class="msg ${m.role === 'user' ? 'user' : 'jarvis'}">${esc(m.text)}</div>`
+    ).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function renderConfig() {
+    $('cfgGeminiKey').value = state.geminiKey || '';
+    $('cfgGeminiModel').value = state.geminiModel || 'gemini-2.5-flash';
+    $('cfgYtClientId').value = state.ytClientId || '';
+    $('cfgYtApiKey').value = state.ytApiKey || '';
+    $('toggleAutoComments').checked = Boolean(state.autoComments);
+    $('toggleSpeakReply').checked = Boolean(state.speakReply);
+    $('toggleLongMode').checked = Boolean(state.longMode);
+
+    document.querySelectorAll('#categoryChips .select-chip').forEach((b) => {
+      b.classList.toggle('active', b.dataset.cat === state.selectedCategory);
+    });
+    document.querySelectorAll('#durationControl .seg-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.dur === state.selectedDuration);
+    });
+
+    if (state.theme === 'light') {
+      document.body.classList.add('light');
+    } else {
+      document.body.classList.remove('light');
+    }
+    updateConnectionBadge();
+  }
+
+  // Generate Script (Real Gemini OR Smart Fallback)
+  async function generateScript(topicInput = '') {
+    const btn = $('btnGenScript');
+    const origHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = 'Jarvis research & script likh raha hai...';
+
+    const cat = state.selectedCategory;
+    const isLong = state.longMode;
+    let targetWords = '75 to 115 words (30–45 seconds speaking time, fast & punchy, viewers skip na karein)';
+    if (!isLong) {
+      if (state.selectedDuration === '30') targetWords = '65 to 80 words (~30 seconds)';
+      else if (state.selectedDuration === '45') targetWords = '105 to 120 words (~45 seconds)';
+      else if (state.selectedDuration === '60') targetWords = '130 to 150 words (max 60 seconds, only if topic needs it)';
+    } else {
+      targetWords = '450 to 700 words (3–5 minutes engaging Hinglish Long video script)';
+    }
+
+    try {
+      if (!state.geminiKey) {
+        fallbackIndex = (fallbackIndex + 1) % FALLBACK_FACTS.length;
+        const sample = FALLBACK_FACTS[fallbackIndex];
+        renderScript(sample);
+        state.dailyBrief = sample;
+        saveState();
+        renderBrief();
+        toast('Demo Mode: sample Hinglish script load hui! Apni FREE Gemini key add karo unlimited live scripts ke liye.');
+        return;
+      }
+
+      const trends = await searchYouTubeTrends(topicInput || `${cat} facts hindi shorts`);
+      const trendCtx = trends.length
+        ? `Recent trending YouTube Hindi facts titles for inspiration (don't copy, find a fresher angle):\n${trends.map((t) => `- ${t.title} (${t.channel})`).join('\n')}`
+        : 'Pick a high-curiosity, genuinely true, surprising fact popular with Indian youth.';
+
+      const system = `You are Jarvis, a friendly, sharp Indian YouTube Shorts strategist & scriptwriter specializing in faceless Hinglish Facts channels.
+CRITICAL RULES:
+1. Language: Natural Roman Hinglish (how Indian creators actually speak — mix Hindi & crisp English words naturally, NOT stiff textbook Hindi).
+2. ZERO editing tips! Do NOT include camera directions, B-roll instructions, zoom cues, SFX notes, music suggestions, "[visual:]", or editing advice. The creator is a motion graphics editor and only wants PURE spoken voiceover script.
+3. Accuracy: Only use real, verifiable facts. Never invent fake statistics. Provide a clear fact_check source line.
+4. Retention: First line MUST be a strong curiosity/shock hook so viewers never swipe away in the first 2 seconds. Zero fluff intros like "Hello dosto aaj hum jaanenge".
+5. Target length: ${targetWords}.`;
+
+      const prompt = `${topicInput ? `Write a script about this exact topic: "${topicInput}".` : `Research & pick 1 viral, fresh fact topic in category: "${cat}".`}
+Format: ${isLong ? 'Long YouTube Video (3-5 min)' : 'YouTube Short (vertical, tight retention)'}.
+${trendCtx}
+
+Return ONLY valid JSON with these exact keys:
+{
+  "category": "string",
+  "topic": "string",
+  "viral_reason": "string (1 short Hinglish line)",
+  "format": "${isLong ? 'long' : 'short'}",
+  "hooks": ["3 alternative opening hook lines in Hinglish"],
+  "script": "PURE spoken Hinglish voiceover script with paragraph breaks for easy phone reading. NO brackets, NO visual cues, NO editing tips.",
+  "fact_check": "Source / brief verification note",
+  "titles": ["3 high-CTR titles under 70 chars"],
+  "description": "YouTube description with source + hashtags",
+  "tags": "comma-separated SEO tags",
+  "hashtags": "#tags",
+  "thumbnail_text": "2-4 bold words",
+  "cross_platform": {
+    "youtube_shorts": { "score": 0, "note": "short Hinglish note" },
+    "instagram_reels": { "score": 0, "note": "short Hinglish note" },
+    "facebook_reels": { "score": 0, "note": "short Hinglish note" }
+  }
+}`;
+
+      const raw = await callGemini(prompt, { system, jsonMode: true });
+      const parsed = safeParseJson(raw);
+      parsed.generated_at = new Date().toISOString();
+      parsed.estimated_seconds = estimateSeconds(wordCount(parsed.script));
+      parsed.word_count = wordCount(parsed.script);
+
+      renderScript(parsed);
+      if (!topicInput) {
+        state.dailyBrief = parsed;
+        renderBrief();
+      }
+      saveState();
+      toast('Nayi Hinglish script ready hai! 🔥');
+    } catch (err) {
+      toast(err.message || 'Script generate karne mein error aaya.');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+
+  // Script Mistake Checker
+  async function auditCurrentScript() {
+    const scriptText = $('outScriptText').value.trim();
+    const box = $('auditResultBox');
+    if (!scriptText) return toast('Pehle script likho ya generate karo.');
+
+    box.classList.remove('hidden');
+    const wc = wordCount(scriptText);
+    const sec = estimateSeconds(wc);
+
+    if (!state.geminiKey) {
+      const issues = [];
+      if (/^(hello|hi|namaste|dosto|aaj hum)/i.test(scriptText)) {
+        issues.push('Slow intro pakda gaya ("Hello/Aaj hum...") — viewer pehle 2 sec mein swipe kar dega! Seedha shock/question hook se start karo.');
+      }
+      if (!state.longMode && sec > 48) {
+        issues.push(`Length ~${sec}s hai (45s se upar). Be-matlab lines cut karke 35–42s rakho taaki skip na ho.`);
+      }
+      if (!scriptText.includes('?')) {
+        issues.push('Ending mein comment trigger question missing hai — engagement boost ke liye ek simple question add karo.');
+      }
+      if (issues.length === 0) {
+        box.innerHTML = `<strong>Mistake Check (Local):</strong> Ekdam tight script hai (${wc} words, ~${sec}s)! Hook direct hai aur length sweet-spot mein hai.`;
+      } else {
+        box.innerHTML = `<strong>Mistakes Found (${issues.length}):</strong><br>• ${issues.map(esc).join('<br>• ')}`;
+      }
+      return;
+    }
+
+    box.textContent = 'Jarvis script audit kar raha hai...';
+    try {
+      const res = await callGemini(
+        `Audit this Hinglish YouTube Shorts facts script strictly for retention mistakes, weak hook, boring filler, duration (sweet spot 30-45s), and risky/exaggerated claims. DO NOT give video editing tips! Reply in 4 short Hinglish bullet points with exact fixes.\n\nScript (${wc} words, ~${sec}s):\n${scriptText}`
+      );
+      box.innerHTML = `<strong>Jarvis Audit:</strong><br>${esc(res).replace(/\n/g, '<br>')}`;
+    } catch (e) {
+      box.textContent = e.message;
+    }
+  }
+
+  // Cross-Platform Research Mode
+  async function runResearch() {
+    const query = $('researchQuery').value.trim();
+    if (!query) return toast('Koi topic ya idea likho!');
+    const wrap = $('researchResults');
+    const btn = $('btnRunResearch');
+    btn.disabled = true;
+    btn.textContent = 'Research Mode chal raha hai...';
+    wrap.innerHTML = `<div class="card small muted">YouTube trends + cross-platform performance analyze ho raha hai...</div>`;
+
+    try {
+      if (!state.geminiKey) {
+        wrap.innerHTML = `
+          <div class="card">
+            <div class="card-head"><h3>${esc(query)}</h3><span class="chip chip-amber">Demo Research</span></div>
+            <div class="score-grid">
+              <div class="score-box"><div class="score-num accent-amber">88</div><div class="score-name">YT Shorts</div></div>
+              <div class="score-box"><div class="score-num accent-green">91</div><div class="score-name">IG Reels</div></div>
+              <div class="score-box"><div class="score-num" style="color:var(--sky)">82</div><div class="score-name">FB Reels</div></div>
+            </div>
+            <p class="small muted"><strong>Tip:</strong> Live real-time YouTube competition check aur Gemini Deep Research ke liye <strong>Jarvis → ₹0 Setup Guide</strong> mein apni FREE Gemini API key add karo.</p>
+          </div>`;
+        return;
+      }
+
+      const trends = await searchYouTubeTrends(query);
+      const trendList = trends.length
+        ? trends.map((t) => `- "${t.title}" by ${t.channel} (${t.publishedAt})`).join('\n')
+        : 'No direct YouTube API key added — analyzing using platform knowledge.';
+
+      const raw = await callGemini(
+        `Analyze this Hinglish Facts topic for cross-platform short-form performance: "${query}".
+YouTube Search Competition:\n${trendList}
+
+Return ONLY valid JSON:
+{
+  "verdict": "1 crisp Hinglish sentence verdict",
+  "yt_score": 0,
+  "yt_note": "short Hinglish reason",
+  "ig_score": 0,
+  "ig_note": "short Hinglish reason",
+  "fb_score": 0,
+  "fb_note": "short Hinglish reason",
+  "winning_angle": "Best fresh angle to beat competitors (no editing tips)",
+  "skip_risk": "Main mistake viewers will swipe away for & how to fix",
+  "suggested_hook": "1 punchy Hinglish hook line"
+}`,
+        { jsonMode: true }
+      );
+      const d = safeParseJson(raw);
+      wrap.innerHTML = `
+        <div class="card">
+          <h3>${esc(query)}</h3>
+          <p class="small muted mt-xs">${esc(d.verdict)}</p>
+          <div class="score-grid">
+            <div class="score-box"><div class="score-num accent-amber">${esc(d.yt_score)}</div><div class="score-name">YT Shorts</div></div>
+            <div class="score-box"><div class="score-num accent-green">${esc(d.ig_score)}</div><div class="score-name">IG Reels</div></div>
+            <div class="score-box"><div class="score-num" style="color:var(--sky)">${esc(d.fb_score)}</div><div class="score-name">FB Reels</div></div>
+          </div>
+          <div class="small stack">
+            <div><strong>YouTube Shorts:</strong> ${esc(d.yt_note)}</div>
+            <div><strong>Instagram Reels:</strong> ${esc(d.ig_note)}</div>
+            <div><strong>Facebook Reels:</strong> ${esc(d.fb_note)}</div>
+            <div class="hook-box" style="margin:4px 0;"><strong>Best Hook:</strong> ${esc(d.suggested_hook)}</div>
+            <div><strong>Winning Angle:</strong> ${esc(d.winning_angle)}</div>
+            <div><strong>Skip Risk & Fix:</strong> ${esc(d.skip_risk)}</div>
+          </div>
+          ${trends.length ? `<div class="note-banner mt-sm"><strong>Top Existing YT Hits:</strong><br>${trends.slice(0, 4).map((t) => `• ${esc(t.title)}`).join('<br>')}</div>` : ''}
+          <button class="btn btn-primary full mt-sm" id="btnResearchToScript">Is Topic Pe Script Banao →</button>
+        </div>`;
+      const goBtn = $('btnResearchToScript');
+      if (goBtn) {
+        goBtn.onclick = () => {
+          $('scriptTopic').value = query;
+          switchTab('tab-script');
+          generateScript(query);
+        };
+      }
+    } catch (e) {
+      wrap.innerHTML = `<div class="card small" style="color:var(--rose);">${esc(e.message)}</div>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Deep Research Chalao';
+    }
+  }
+
+  // YouTube OAuth Connect (Client-side GIS)
+  function connectYouTube() {
+    const clientId = $('cfgYtClientId').value.trim();
+    const apiKey = $('cfgYtApiKey').value.trim();
+    state.ytClientId = clientId;
+    state.ytApiKey = apiKey;
+    saveState();
+
+    if (!clientId) {
+      $('ytAuthStatus').textContent = 'Pehle Google OAuth Client ID paste karo (₹0 setup guide follow karo).';
+      return;
+    }
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+      $('ytAuthStatus').textContent = 'Google login script load nahi hua — internet check karke page refresh karo.';
+      return;
+    }
+
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: YT_SCOPES,
+      callback: async (resp) => {
+        if (resp.error) {
+          $('ytAuthStatus').textContent = `Login fail: ${resp.error}`;
+          return;
+        }
+        ytAccessToken = resp.access_token;
+        $('ytAuthStatus').textContent = 'YouTube Connected! Channel info load ho raha hai...';
+        updateConnectionBadge();
+        await fetchChannelInfo();
+      }
+    });
+    tokenClient.requestAccessToken({ prompt: 'consent' });
+  }
+
+  async function fetchChannelInfo() {
+    if (!ytAccessToken) return;
+    try {
+      const res = await fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true', {
+        headers: { Authorization: `Bearer ${ytAccessToken}` }
+      });
+      const data = await res.json();
+      const ch = data.items?.[0];
+      if (!ch) {
+        $('ytAuthStatus').textContent = 'Is Gmail par koi YouTube channel nahi mila.';
+        return;
+      }
+      ytChannelId = ch.id;
+      ytChannelInfo = {
+        title: ch.snippet?.title,
+        subs: Number(ch.statistics?.subscriberCount || 0).toLocaleString('en-IN'),
+        views: Number(ch.statistics?.viewCount || 0).toLocaleString('en-IN'),
+        videos: Number(ch.statistics?.videoCount || 0).toLocaleString('en-IN')
+      };
+      $('ytConnChip').textContent = 'Connected';
+      $('ytConnChip').className = 'chip chip-green';
+      $('ytAuthStatus').textContent = `Connected: ${ytChannelInfo.title} (${ytChannelInfo.subs} subs)`;
+      $('channelStatsWrap').innerHTML = `
+        <strong>${esc(ytChannelInfo.title)}</strong>
+        <div class="score-grid mt-xs">
+          <div class="score-box"><div class="score-num">${esc(ytChannelInfo.subs)}</div><div class="score-name">Subs</div></div>
+          <div class="score-box"><div class="score-num">${esc(ytChannelInfo.views)}</div><div class="score-name">Views</div></div>
+          <div class="score-box"><div class="score-num">${esc(ytChannelInfo.videos)}</div><div class="score-name">Videos</div></div>
+        </div>`;
+      toast(`Connected: ${ytChannelInfo.title} ✅`);
+    } catch (e) {
+      $('ytAuthStatus').textContent = `Channel error: ${e.message}`;
+    }
+  }
+
+  // Real YouTube Data API v3 Resumable Upload from Android Phone
+  async function uploadToYouTube() {
+    if (!selectedVideoFile) return toast('Pehle gallery se video select karo!');
+    const title = $('upTitle').value.trim();
+    if (!title) return toast('Title khali nahi ho sakta!');
+    if (!ytAccessToken) {
+      toast('Pehle Jarvis → ₹0 Setup Guide mein YouTube connect karo!');
+      return switchTab('tab-jarvis', 'setup');
+    }
+
+    const wrap = $('uploadProgressWrap');
+    const fill = $('uploadProgressFill');
+    const status = $('uploadStatusText');
+    const okBox = $('uploadSuccessBox');
+    okBox.classList.add('hidden');
+    wrap.classList.remove('hidden');
+    fill.style.width = '5%';
+    status.textContent = 'Upload session start ho raha hai...';
+
+    const btn = $('btnUploadYT');
+    btn.disabled = true;
+
+    try {
+      const tags = $('upTags').value.split(',').map((t) => t.trim()).filter(Boolean);
+      const metadata = {
+        snippet: {
+          title: title.slice(0, 100),
+          description: $('upDesc').value.trim(),
+          tags,
+          categoryId: $('upCategory').value
+        },
+        status: {
+          privacyStatus: $('upPrivacy').value,
+          selfDeclaredMadeForKids: false
+        }
+      };
+
+      const initRes = await fetch('https://www.googleapis.com/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${ytAccessToken}`,
+          'Content-Type': 'application/json; charset=UTF-8',
+          'X-Upload-Content-Length': String(selectedVideoFile.size),
+          'X-Upload-Content-Type': selectedVideoFile.type || 'video/mp4'
+        },
+        body: JSON.stringify(metadata)
+      });
+
+      if (!initRes.ok) {
+        const err = await initRes.text();
+        throw new Error(`Upload init failed (${initRes.status}): ${err.slice(0, 180)}`);
+      }
+      const uploadUrl = initRes.headers.get('Location');
+      if (!uploadUrl) throw new Error('Upload URL nahi mila.');
+
+      const videoResp = await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', uploadUrl, true);
+        xhr.setRequestHeader('Content-Type', selectedVideoFile.type || 'video/mp4');
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable) {
+            const pct = Math.round((e.loaded / e.total) * 100);
+            fill.style.width = `${pct}%`;
+            status.textContent = `Uploading: ${pct}% (${(e.loaded / 1048576).toFixed(1)} / ${(e.total / 1048576).toFixed(1)} MB)`;
+          }
+        };
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve(JSON.parse(xhr.responseText));
+          } else {
+            reject(new Error(`Upload failed (${xhr.status}): ${xhr.responseText.slice(0, 160)}`));
+          }
+        };
+        xhr.onerror = () => reject(new Error('Network error during upload.'));
+        xhr.send(selectedVideoFile);
+      });
+
+      const videoId = videoResp.id;
+      if (selectedThumbFile && videoId) {
+        status.textContent = 'Thumbnail set ho raha hai...';
+        const thumbRes = await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${ytAccessToken}`,
+            'Content-Type': selectedThumbFile.type || 'image/jpeg'
+          },
+          body: selectedThumbFile
+        });
+        if (!thumbRes.ok) {
+          status.textContent = 'Video upload ho gaya (Shorts/custom thumbnail ke liye channel verified hona zaroori hai).';
+        }
+      }
+
+      fill.style.width = '100%';
+      status.textContent = 'Done! ✅';
+      okBox.classList.remove('hidden');
+      okBox.innerHTML = `<strong>Video Uploaded! 🎉</strong><br>Title, description & tags set ho gaye hain.<br><a href="https://studio.youtube.com/video/${esc(videoId)}/edit" target="_blank" rel="noopener">YouTube Studio mein kholo (Public karne ke liye) →</a>`;
+      toast('Video YouTube par upload ho gaya!');
+    } catch (e) {
+      status.textContent = `Error: ${e.message}`;
+      toast('Upload fail hua — status padho.');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // Smart Comments Sync & Auto-Pilot
+  async function syncAndProcessComments() {
+    const btn = $('btnSyncComments');
+    btn.disabled = true;
+    btn.textContent = 'Comments check ho rahe hain...';
+
+    try {
+      if (!ytAccessToken || !ytChannelId) {
+        toast('Demo Mode: sample comments dikh rahe hain. Live sync ke liye YouTube connect karo!');
+        return;
+      }
+
+      const res = await fetch(`https://www.googleapis.com/youtube/v3/commentThreads?part=snippet,replies&allThreadsRelatedToChannelId=${encodeURIComponent(ytChannelId)}&maxResults=15&order=time`, {
+        headers: { Authorization: `Bearer ${ytAccessToken}` }
+      });
+      if (!res.ok) throw new Error(`Comments API error (${res.status})`);
+      const data = await res.json();
+      const threads = data.items || [];
+
+      const knownIds = new Set([
+        ...state.pendingComments.map((c) => c.id),
+        ...state.autoReplied.map((c) => c.id)
+      ]);
+
+      let newCount = 0;
+      for (const th of threads) {
+        const top = th.snippet?.topLevelComment;
+        if (!top) continue;
+        const cid = top.id;
+        if (knownIds.has(cid)) continue;
+        // Skip comments already replied to by channel or self
+        const authorCh = top.snippet?.authorChannelId?.value;
+        if (authorCh === ytChannelId) continue;
+        if ((th.snippet?.totalReplyCount || 0) > 0) continue;
+
+        const text = top.snippet?.textOriginal || '';
+        const author = top.snippet?.authorDisplayName || 'Viewer';
+        newCount++;
+
+        let classification = {
+          intent: 'unclear_language',
+          confidence: 0.4,
+          reason: 'Gemini key missing — manual confirm recommended.',
+          reply: 'Comment ke liye thanks bhai! 🙌'
+        };
+
+        if (state.geminiKey) {
+          const raw = await callGemini(
+            `Classify this YouTube comment on an Indian Hinglish Facts channel and draft a matching natural reply.
+Comment: "${text}"
+
+Rules:
+- Match viewer vibe: funny -> witty friendly Hinglish reply; question -> helpful accurate answer; praise -> warm thank-you; suggestion -> appreciate it.
+- Set intent="unclear_language" if language is unfamiliar/mixed regional/slang you are not 100% confident about OR intent="sensitive" if asking for personal info, spam, hate, collab/money, or controversy.
+- Keep reply short (1 sentence, friendly Indian creator tone, no robotic text).
+
+Return ONLY JSON:
+{"intent":"question|funny|praise|suggestion|unclear_language|sensitive|spam","confidence":0.0,"reason":"short reason if needs review","reply":"string"}`,
+            { jsonMode: true }
+          );
+          classification = safeParseJson(raw);
+        }
+
+        const needsPermission =
+          ['unclear_language', 'sensitive', 'spam'].includes(classification.intent) ||
+          (classification.confidence || 0) < 0.7 ||
+          !state.autoComments;
+
+        if (needsPermission) {
+          state.pendingComments.unshift({
+            id: cid,
+            author,
+            video_title: 'Latest Video',
+            text,
+            detected_intent: classification.intent,
+            reason: classification.reason || 'Language ya context confirm karo.',
+            suggested_reply: classification.reply,
+            confidence: classification.confidence,
+            timestamp: 'Just now'
+          });
+        } else {
+          await postYouTubeReply(cid, classification.reply);
+          state.autoReplied.unshift({
+            id: cid,
+            author,
+            video_title: 'Latest Video',
+            text,
+            detected_intent: classification.intent,
+            reply_sent: classification.reply,
+            timestamp: 'Auto just now'
+          });
+        }
+      }
+
+      saveState();
+      renderComments();
+      toast(newCount ? `${newCount} naye comments process ho gaye!` : 'Koi naya unreplied comment nahi mila.');
+    } catch (e) {
+      toast(e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'New Comments Check & Process Karo';
+    }
+  }
+
+  async function postYouTubeReply(parentId, text) {
+    if (!ytAccessToken || String(parentId).startsWith('demo-')) return true;
+    const res = await fetch('https://www.googleapis.com/youtube/v3/comments?part=snippet', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${ytAccessToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        snippet: { parentId, textOriginal: text }
+      })
+    });
+    if (!res.ok) throw new Error(`Reply post fail (${res.status})`);
+    return true;
+  }
+
+  // Friendly Jarvis Chat
+  async function sendChatMessage(text) {
+    const msg = (text || $('chatInput').value).trim();
+    if (!msg) return;
+    $('chatInput').value = '';
+    state.chatHistory.push({ role: 'user', text: msg });
+    renderChat();
+
+    try {
+      let reply = '';
+      if (!state.geminiKey) {
+        reply = `Demo mode mein hoon boss! Agar tum live AI dimaag chahte ho to "₹0 Setup Guide" tab mein FREE Gemini API key paste kar do (no card).\n\nWaise quick jawab: Shorts ke liye pehle 2 seconds mein direct shock/question hook rakho, 30–45s tight script bolo, aur zero filler rakho!`;
+      } else {
+        const ctx = `User is a student & motion graphics editor running a faceless Hinglish Facts YouTube Shorts channel (NO face, NO editing tips needed unless explicitly asked). Pending comments needing permission: ${state.pendingComments.length}. Auto-replied: ${state.autoReplied.length}.`;
+        reply = await callGemini(msg, {
+          system: `You are Jarvis, a super friendly, smart, practical Indian AI assistant for digital content creation. You deeply understand YouTube Shorts, Instagram Reels, Facebook Reels algorithms, modern AI tools (Gemini, ChatGPT, Claude prompting & research), and Hindi/Hinglish facts storytelling. Always reply in concise, warm Hinglish. Remember: NEVER give unsolicited video editing tips because the user is a motion graphics editor. Context: ${ctx}`
+        });
+      }
+      state.chatHistory.push({ role: 'jarvis', text: reply });
+      if (state.chatHistory.length > 30) state.chatHistory = state.chatHistory.slice(-30);
+      saveState();
+      renderChat();
+
+      if (state.speakReply && 'speechSynthesis' in window) {
+        const utter = new SpeechSynthesisUtterance(reply.replace(/[*#_`]/g, '').slice(0, 350));
+        utter.lang = 'hi-IN';
+        utter.rate = 1.05;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utter);
+      }
+    } catch (e) {
+      state.chatHistory.push({ role: 'jarvis', text: `Oops boss, error aa gaya: ${e.message}` });
+      renderChat();
+    }
+  }
+
+  // Free Android Chrome Voice Input ("Hey Jarvis" inside app)
+  function startVoice(mode = 'quick') {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return toast('Chrome browser mein voice support milega.');
+
+    recognition = new SpeechRec();
+    recognition.lang = 'en-IN';
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    if (mode === 'quick') {
+      $('voiceOverlay').classList.remove('hidden');
+      $('voiceStateText').textContent = 'Bolo boss, Jarvis sun raha hai...';
+      $('voiceTranscript').textContent = '"Naya script banao", "Pending comments", ya kuch bhi pucho...';
+    } else {
+      $('btnChatMic').classList.add('listening');
+    }
+
+    let finalText = '';
+    recognition.onresult = (event) => {
+      const t = Array.from(event.results).map((r) => r[0].transcript).join('');
+      finalText = t;
+      if (mode === 'quick') $('voiceTranscript').textContent = t;
+      else $('chatInput').value = t;
+    };
+
+    recognition.onend = () => {
+      $('voiceOverlay').classList.add('hidden');
+      $('btnChatMic').classList.remove('listening');
+      if (!finalText.trim()) return;
+      if (mode === 'quick') {
+        const low = finalText.toLowerCase();
+        if (low.includes('script')) {
+          switchTab('tab-script');
+          generateScript('');
+        } else if (low.includes('upload')) {
+          switchTab('tab-upload');
+        } else if (low.includes('comment')) {
+          switchTab('tab-manage', 'comments');
+        } else if (low.includes('research')) {
+          switchTab('tab-manage', 'research');
+        } else {
+          switchTab('tab-jarvis', 'chat');
+          sendChatMessage(finalText);
+        }
+      } else {
+        sendChatMessage(finalText);
+      }
+    };
+
+    recognition.onerror = () => {
+      $('voiceOverlay').classList.add('hidden');
+      $('btnChatMic').classList.remove('listening');
+      toast('Mic permission allow karo Chrome settings mein.');
+    };
+
+    recognition.start();
+  }
+
+  // Event Binding
+  function bindEvents() {
+    // Bottom nav
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Jump buttons
+    document.querySelectorAll('[data-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.jump, btn.dataset.sub));
+    });
+
+    // Subtabs
+    document.querySelectorAll('.subtab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const parent = btn.closest('.tab-panel');
+        parent.querySelectorAll('.subtab').forEach((s) => s.classList.remove('active'));
+        parent.querySelectorAll('.subtab-panel').forEach((s) => s.classList.remove('active'));
+        btn.classList.add('active');
+        $(`sub-${btn.dataset.subtab}`).classList.add('active');
+      });
+    });
+
+    // Theme
+    $('btnTheme').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      renderConfig();
+    });
+
+    // Quick Voice
+    $('btnQuickVoice').addEventListener('click', () => startVoice('quick'));
+    $('btnCloseVoice').addEventListener('click', () => {
+      if (recognition) recognition.stop();
+      $('voiceOverlay').classList.add('hidden');
+    });
+
+    // Home actions
+    $('btnUseBrief').addEventListener('click', () => {
+      renderScript(state.dailyBrief || FALLBACK_FACTS[0]);
+      switchTab('tab-script');
+    });
+    $('btnRefreshBrief').addEventListener('click', () => {
+      switchTab('tab-script');
+      generateScript('');
+    });
+
+    // Script controls
+    document.querySelectorAll('#categoryChips .select-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.selectedCategory = btn.dataset.cat;
+        saveState();
+        renderConfig();
+      });
+    });
+    document.querySelectorAll('#durationControl .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.selectedDuration = btn.dataset.dur;
+        saveState();
+        renderConfig();
+      });
+    });
+    $('toggleLongMode').addEventListener('change', (e) => {
+      state.longMode = e.target.checked;
+      saveState();
+      toast(state.longMode ? 'Future Long Video mode ON (3–5 min)' : 'Shorts mode ON (30–45s)');
+    });
+    $('btnGenScript').addEventListener('click', () => generateScript($('scriptTopic').value.trim()));
+    $('outScriptText').addEventListener('input', (e) => {
+      const wc = wordCount(e.target.value);
+      $('liveWordCount').textContent = `${wc} words · ~${estimateSeconds(wc)} sec`;
+    });
+    $('btnAuditScript').addEventListener('click', auditCurrentScript);
+
+    $('btnCopyScript').addEventListener('click', async () => {
+      await navigator.clipboard.writeText($('outScriptText').value);
+      toast('Clean Hinglish script copy ho gayi! 📋');
+    });
+
+    document.querySelectorAll('[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = $(btn.dataset.copy).textContent;
+        await navigator.clipboard.writeText(text);
+        toast('Copied! 📋');
+      });
+    });
+
+    $('btnSendToUpload').addEventListener('click', () => {
+      const s = state.currentScript || {};
+      $('upTitle').value = (s.titles && s.titles[0]) || $('outTitle').textContent || '';
+      $('upTitleCount').textContent = `${$('upTitle').value.length} / 100`;
+      $('upDesc').value = s.description || '';
+      $('upTags').value = s.tags || '';
+      switchTab('tab-upload');
+      toast('Title, Description & Tags auto-fill ho gaye! ✅');
+    });
+
+    // Upload file pickers + metadata check
+    $('inputVideoFile').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      selectedVideoFile = file;
+      $('videoFileName').textContent = file.name.slice(0, 24);
+      $('videoFileMeta').textContent = `${(file.size / 1048576).toFixed(1)} MB`;
+
+      // Inspect video aspect ratio & duration right on phone
+      const v = document.createElement('video');
+      v.preload = 'metadata';
+      v.src = URL.createObjectURL(file);
+      v.onloadedmetadata = () => {
+        URL.revokeObjectURL(v.src);
+        const dur = Math.round(v.duration);
+        const isVertical = v.videoHeight >= v.videoWidth;
+        const notes = [];
+        notes.push(`Duration: <strong>${dur}s</strong> (${v.videoWidth}×${v.videoHeight})`);
+        if (!isVertical && !state.longMode) notes.push('⚠️ Horizontal video hai — YouTube Short ke liye 9:16 vertical best hota hai.');
+        if (dur > 60 && !state.longMode) notes.push('ℹ️ 60s se upar hai (Shorts 3 min tak allow hai, but facts ke liye 30–45s best retention deta hai).');
+        else if (dur <= 45) notes.push('✅ Sweet-spot duration! High retention ke chances solid hain.');
+        const box = $('videoCheckResult');
+        box.innerHTML = notes.join('<br>');
+        box.classList.remove('hidden');
+      };
+    });
+
+    $('inputThumbFile').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      selectedThumbFile = file;
+      $('thumbFileName').textContent = file.name.slice(0, 22);
+      $('thumbFileMeta').textContent = `${(file.size / 1024).toFixed(0)} KB`;
+      const img = $('thumbPreview');
+      img.src = URL.createObjectURL(file);
+      img.classList.remove('hidden');
+    });
+
+    $('upTitle').addEventListener('input', (e) => {
+      $('upTitleCount').textContent = `${e.target.value.length} / 100`;
+    });
+    $('btnUploadYT').addEventListener('click', uploadToYouTube);
+
+    // Comments events (delegated)
+    $('toggleAutoComments').addEventListener('change', (e) => {
+      state.autoComments = e.target.checked;
+      saveState();
+      toast(state.autoComments ? 'Auto-Pilot ON (unclear comments pe permission lega)' : 'Manual review mode ON');
+    });
+    $('btnSyncComments').addEventListener('click', syncAndProcessComments);
+
+    $('pendingCommentsList').addEventListener('click', async (e) => {
+      const appBtn = e.target.closest('.btn-approve-comment');
+      const skipBtn = e.target.closest('.btn-skip-comment');
+      if (appBtn) {
+        const cid = appBtn.dataset.cid;
+        const card = appBtn.closest('.comment-card');
+        const replyText = card.querySelector('.reply-draft-input').value.trim();
+        if (!replyText) return toast('Reply khali hai!');
+        try {
+          await postYouTubeReply(cid, replyText);
+          const idx = state.pendingComments.findIndex((c) => c.id === cid);
+          if (idx > -1) {
+            const item = state.pendingComments.splice(idx, 1)[0];
+            state.autoReplied.unshift({
+              id: item.id,
+              author: item.author,
+              video_title: item.video_title,
+              text: item.text,
+              detected_intent: 'approved',
+              reply_sent: replyText,
+              timestamp: 'Approved just now'
+            });
+            saveState();
+            renderComments();
+            toast('Reply bhej diya gaya! ✅');
+          }
+        } catch (err) {
+          toast(err.message);
+        }
+      } else if (skipBtn) {
+        const cid = skipBtn.dataset.cid;
+        state.pendingComments = state.pendingComments.filter((c) => c.id !== cid);
+        saveState();
+        renderComments();
+        toast('Comment skip kar diya.');
+      }
+    });
+
+    // Research Mode
+    $('btnRunResearch').addEventListener('click', runResearch);
+
+    // Chat
+    $('btnChatSend').addEventListener('click', () => sendChatMessage());
+    $('chatInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendChatMessage();
+    });
+    $('btnChatMic').addEventListener('click', () => startVoice('chat'));
+    document.querySelectorAll('.quick-pill').forEach((p) => {
+      p.addEventListener('click', () => sendChatMessage(p.dataset.prompt));
+    });
+    $('toggleSpeakReply').addEventListener('change', (e) => {
+      state.speakReply = e.target.checked;
+      saveState();
+    });
+
+    // Setup
+    $('btnSaveGemini').addEventListener('click', async () => {
+      state.geminiKey = $('cfgGeminiKey').value.trim();
+      state.geminiModel = $('cfgGeminiModel').value;
+      saveState();
+      updateConnectionBadge();
+      const status = $('geminiTestStatus');
+      if (!state.geminiKey) {
+        status.textContent = 'Key clear kar di (Demo Mode active).';
+        return;
+      }
+      status.textContent = 'Testing Gemini FREE key...';
+      try {
+        const ping = await callGemini('Reply with exactly: Jarvis ready boss!');
+        status.textContent = `✅ Success: ${ping.trim().slice(0, 60)}`;
+        status.style.color = 'var(--green)';
+        toast('Gemini Live Connected! 🎉');
+      } catch (e) {
+        status.textContent = `❌ ${e.message}`;
+        status.style.color = 'var(--rose)';
+      }
+    });
+
+    $('btnConnectYouTube').addEventListener('click', connectYouTube);
+
+    $('btnClearAllData').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(defaultState);
+      ytAccessToken = '';
+      renderConfig();
+      renderBrief();
+      renderComments();
+      renderChat();
+      toast('Saari local keys reset ho gayi.');
+    });
+
+    // PWA Install prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      $('btnInstallPwa').style.display = 'inline-flex';
+    });
+    $('btnInstallPwa').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      $('btnInstallPwa').style.display = 'none';
+    });
+  }
+
+  // Register Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  // Boot
+  (async function init() {
+    renderGreeting();
+    await loadSeedData();
+    renderConfig();
+    renderBrief();
+    renderScript(state.currentScript);
+    renderComments();
+    renderChat();
+    bindEvents();
+  })();
+})();

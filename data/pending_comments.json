@@ -1,0 +1,58 @@
+{
+  "updated_at": "2026-12-29T07:05:00+05:30",
+  "pending_review": [
+    {
+      "id": "demo-c1",
+      "author": "@rohan_edits",
+      "video_title": "Black Hole Mein Girne Se Kya Hoga?",
+      "text": "bhai aa video ni vat khoti lage che ke sachi? 😅",
+      "detected_intent": "unclear_language",
+      "reason": "Mixed Gujarati text detected — confirm meaning before replying.",
+      "suggested_reply": "Bhai ye science theories aur NASA data par based hai! Agar koi specific part doubt laga ho to batao, verify karke batata hoon 🙌",
+      "confidence": 0.42,
+      "status": "pending",
+      "timestamp": "12 min pehle"
+    },
+    {
+      "id": "demo-c2",
+      "author": "@mystery_boy07",
+      "video_title": "Bermuda Triangle Ka Asli Sach",
+      "text": "Bhai next video ispe banao aur apna WhatsApp number do collab ke liye",
+      "detected_intent": "sensitive",
+      "reason": "Personal contact request (WhatsApp number) — needs your permission.",
+      "suggested_reply": "Topic suggestion ke liye thanks bhai! 🙌 Abhi personal number share nahi karta, par ideas comment mein zaroor likhte rehna!",
+      "confidence": 0.55,
+      "status": "pending",
+      "timestamp": "28 min pehle"
+    }
+  ],
+  "auto_replied": [
+    {
+      "id": "demo-a1",
+      "author": "@ananya_creates",
+      "video_title": "Black Hole Mein Girne Se Kya Hoga?",
+      "text": "Wait time sach mein slow ho jata hai kya black hole ke paas??",
+      "detected_intent": "question",
+      "reply_sent": "Haan! Einstein ki General Relativity ke hisaab se extreme gravity time ko slow kar deti hai — isse 'Gravitational Time Dilation' kehte hain ⏳",
+      "timestamp": "19 min pehle"
+    },
+    {
+      "id": "demo-a2",
+      "author": "@kabir_op",
+      "video_title": "Black Hole Mein Girne Se Kya Hoga?",
+      "text": "Mera exam hall bhi black hole hai, 3 ghante 10 minute lagte hain 😂",
+      "detected_intent": "funny",
+      "reply_sent": "Haha bilkul sahi bola bhai 😂 Exam hall ka time dilation to science bhi explain nahi kar payi!",
+      "timestamp": "34 min pehle"
+    },
+    {
+      "id": "demo-a3",
+      "author": "@factlover_in",
+      "video_title": "Spotlight Effect — Psychology Fact",
+      "text": "Bro voice aur motion graphics ekdam clean hain 🔥 keep going!",
+      "detected_intent": "praise",
+      "reply_sent": "Bahut shukriya bhai! Aise hi mast facts aate rahenge 🙌🔥",
+      "timestamp": "1 hr pehle"
+    }
+  ]
+}

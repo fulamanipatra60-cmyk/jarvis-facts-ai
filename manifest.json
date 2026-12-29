@@ -1,0 +1,24 @@
+{
+  "name": "Jarvis Facts AI",
+  "short_name": "Jarvis AI",
+  "description": "₹0 Free Mobile AI Assistant for Hinglish Facts YouTube Shorts — Research, Scripts, Upload & Smart Auto-Comments.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F1114",
+  "theme_color": "#0F1114",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
