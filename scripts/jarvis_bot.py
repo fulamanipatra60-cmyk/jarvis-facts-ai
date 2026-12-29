@@ -30,6 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BRIEF_PATH = ROOT / "data" / "daily_brief.json"
 COMMENTS_PATH = ROOT / "data" / "pending_comments.json"
+CHANNEL_SNAPSHOT_PATH = ROOT / "data" / "channel_snapshot.json"
 
 CATEGORIES = [
     "Science, Space & Tech",
@@ -208,14 +209,69 @@ def run_auto_comments() -> None:
         return
 
     ch_data = http_json(
-        "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
+        "https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&mine=true",
         headers={"Authorization": f"Bearer {token}"},
     )
     items = ch_data.get("items", [])
     if not items:
         print("[skip] No YouTube channel found for token.")
         return
-    channel_id = items[0]["id"]
+    ch = items[0]
+    channel_id = ch["id"]
+    now_ist = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minutes=30)))
+    now_label = now_ist.strftime("%d %b, %I:%M %p")
+
+    # Fetch up to 10 recent uploaded videos + stats and save channel_snapshot.json
+    recent_videos: list[dict] = []
+    title_map: dict[str, str] = {}
+    uploads_pl = ch.get("contentDetails", {}).get("relatedPlaylists", {}).get("uploads")
+    if uploads_pl:
+        try:
+            pl_items = http_json(
+                f"https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId={urllib.parse.quote(uploads_pl)}&maxResults=10",
+                headers={"Authorization": f"Bearer {token}"},
+            ).get("items", [])
+            vid_ids = [it["contentDetails"]["videoId"] for it in pl_items if it.get("contentDetails", {}).get("videoId")]
+            if vid_ids:
+                v_items = http_json(
+                    f"https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id={urllib.parse.quote(','.join(vid_ids))}",
+                    headers={"Authorization": f"Bearer {token}"},
+                ).get("items", [])
+                for v in v_items:
+                    vid = v["id"]
+                    vtitle = v.get("snippet", {}).get("title", "Untitled")
+                    title_map[vid] = vtitle
+                    stats = v.get("statistics", {})
+                    recent_videos.append({
+                        "id": vid,
+                        "title": vtitle,
+                        "views": f"{int(stats.get('viewCount', 0)):,}",
+                        "likes": f"{int(stats.get('likeCount', 0)):,}",
+                        "comments": f"{int(stats.get('commentCount', 0)):,}",
+                        "duration": v.get("contentDetails", {}).get("duration", ""),
+                        "publishedAt": v.get("snippet", {}).get("publishedAt", "")[:10],
+                    })
+        except Exception as exc:
+            print(f"[warn] recent videos fetch skipped: {exc}")
+
+    ch_stats = ch.get("statistics", {})
+    ch_snip = ch.get("snippet", {})
+    snapshot = {
+        "synced_at": now_ist.isoformat(timespec="seconds"),
+        "channel": {
+            "id": channel_id,
+            "title": ch_snip.get("title", ""),
+            "handle": ch_snip.get("customUrl", ""),
+            "description": ch_snip.get("description", "")[:240],
+            "subs": f"{int(ch_stats.get('subscriberCount', 0)):,}",
+            "views": f"{int(ch_stats.get('viewCount', 0)):,}",
+            "videos": f"{int(ch_stats.get('videoCount', 0)):,}",
+            "syncedAt": now_label,
+        },
+        "recent_videos": recent_videos,
+    }
+    CHANNEL_SNAPSHOT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    CHANNEL_SNAPSHOT_PATH.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     existing = {"pending_review": [], "auto_replied": []}
     if COMMENTS_PATH.exists():
@@ -224,10 +280,14 @@ def run_auto_comments() -> None:
         except Exception:
             pass
 
-    known_ids = {c["id"] for c in existing.get("pending_review", [])} | {c["id"] for c in existing.get("auto_replied", [])}
+    # Always strip any legacy demo- comments so only REAL YouTube comments remain
+    existing["pending_review"] = [c for c in existing.get("pending_review", []) if not str(c.get("id", "")).startswith("demo-")]
+    existing["auto_replied"] = [c for c in existing.get("auto_replied", []) if not str(c.get("id", "")).startswith("demo-")]
+
+    known_ids = {c["id"] for c in existing["pending_review"]} | {c["id"] for c in existing["auto_replied"]}
 
     threads = http_json(
-        f"https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&allThreadsRelatedToChannelId={urllib.parse.quote(channel_id)}&maxResults=20&order=time",
+        f"https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&allThreadsRelatedToChannelId={urllib.parse.quote(channel_id)}&maxResults=25&order=time",
         headers={"Authorization": f"Bearer {token}"},
     ).get("items", [])
 
@@ -248,10 +308,13 @@ def run_auto_comments() -> None:
 
         text = ts.get("textOriginal", "").strip()
         author = ts.get("authorDisplayName", "Viewer")
+        video_title = title_map.get(sn.get("videoId", ""), "Channel Video")
         if not text:
             continue
 
-        prompt = f"""Classify this YouTube comment on an Indian Hinglish Facts Shorts channel and write a natural matching reply.
+        try:
+            prompt = f"""Classify this YouTube comment on an Indian Hinglish Facts Shorts channel and write a natural matching reply.
+Video title: "{video_title}"
 Commenter name: "{author}"
 Comment: "{text}"
 
@@ -267,51 +330,65 @@ Rules:
 Return ONLY JSON:
 {{"intent":"question|funny|praise|suggestion|unclear_language|sensitive|spam","confidence":0.0,"reason":"short reason if review needed","reply":"1 short friendly Hinglish sentence"}}"""
 
-        cls = parse_json_loose(call_gemini(prompt, json_mode=True))
-        intent = cls.get("intent", "unclear_language")
-        conf = float(cls.get("confidence", 0.0))
-        reply = cls.get("reply", "Comment ke liye thanks bhai!").strip()
-        now_label = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minutes=30))).strftime("%d %b, %I:%M %p")
+            cls = parse_json_loose(call_gemini(prompt, json_mode=True))
+            intent = cls.get("intent", "unclear_language")
+            conf = float(cls.get("confidence", 0.0))
+            reply = cls.get("reply", "Comment ke liye thank you! 🙌").strip()
 
-        if intent in {"unclear_language", "sensitive", "spam"} or conf < 0.72:
-            existing.setdefault("pending_review", []).insert(0, {
+            if intent in {"unclear_language", "sensitive", "spam"} or conf < 0.72:
+                existing["pending_review"].insert(0, {
+                    "id": cid,
+                    "author": author,
+                    "video_title": video_title,
+                    "text": text,
+                    "detected_intent": intent,
+                    "reason": cls.get("reason", "Confirm meaning before replying."),
+                    "suggested_reply": reply,
+                    "confidence": conf,
+                    "status": "pending",
+                    "timestamp": now_label,
+                })
+                queued_count += 1
+            else:
+                http_json(
+                    "https://www.googleapis.com/youtube/v3/comments?part=snippet",
+                    method="POST",
+                    headers={"Authorization": f"Bearer {token}"},
+                    payload={"snippet": {"parentId": cid, "textOriginal": reply}},
+                )
+                existing["auto_replied"].insert(0, {
+                    "id": cid,
+                    "author": author,
+                    "video_title": video_title,
+                    "text": text,
+                    "detected_intent": intent,
+                    "reply_sent": reply,
+                    "timestamp": f"Auto · {now_label}",
+                })
+                replied_count += 1
+        except Exception as exc:
+            print(f"[warn] comment {cid} skipped/queued: {exc}")
+            existing["pending_review"].insert(0, {
                 "id": cid,
                 "author": author,
-                "video_title": "Channel Comment",
+                "video_title": video_title,
                 "text": text,
-                "detected_intent": intent,
-                "reason": cls.get("reason", "Confirm meaning before replying."),
-                "suggested_reply": reply,
-                "confidence": conf,
+                "detected_intent": "review",
+                "reason": f"Auto-reply paused: {str(exc)[:80]}",
+                "suggested_reply": "Comment ke liye thank you! 🙌",
+                "confidence": 0.3,
                 "status": "pending",
                 "timestamp": now_label,
             })
             queued_count += 1
-        else:
-            http_json(
-                "https://www.googleapis.com/youtube/v3/comments?part=snippet",
-                method="POST",
-                headers={"Authorization": f"Bearer {token}"},
-                payload={"snippet": {"parentId": cid, "textOriginal": reply}},
-            )
-            existing.setdefault("auto_replied", []).insert(0, {
-                "id": cid,
-                "author": author,
-                "video_title": "Channel Comment",
-                "text": text,
-                "detected_intent": intent,
-                "reply_sent": reply,
-                "timestamp": f"Auto · {now_label}",
-            })
-            replied_count += 1
 
     # Keep logs lean
-    existing["pending_review"] = existing.get("pending_review", [])[:40]
-    existing["auto_replied"] = existing.get("auto_replied", [])[:60]
-    existing["updated_at"] = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minutes=30))).isoformat(timespec="seconds")
+    existing["pending_review"] = existing["pending_review"][:40]
+    existing["auto_replied"] = existing["auto_replied"][:60]
+    existing["updated_at"] = now_ist.isoformat(timespec="seconds")
 
     COMMENTS_PATH.write_text(json.dumps(existing, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"[ok] auto-replied: {replied_count}, queued for permission: {queued_count}")
+    print(f"[ok] channel synced ({snapshot['channel']['title']}), auto-replied: {replied_count}, queued: {queued_count}")
 
 
 def main() -> None:

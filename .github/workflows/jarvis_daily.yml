@@ -4,12 +4,12 @@ on:
   schedule:
     # Daily 7:00 AM IST (01:30 UTC) — fresh viral Hinglish Facts script
     - cron: '30 1 * * *'
-    # Every 2 hours — check new comments & auto-reply clear ones
-    - cron: '0 */2 * * *'
+    # Every 30 minutes — permanent YouTube sync (comments + channel stats)
+    - cron: '*/30 * * * *'
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Run mode (brief or comments or both)'
+        description: 'Run mode (brief, comments, or both)'
         required: true
         default: 'both'
 
@@ -39,8 +39,8 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python scripts/jarvis_bot.py --mode brief
 
-      - name: Smart auto-reply YouTube comments
-        if: github.event.schedule == '0 */2 * * *' || github.event.inputs.mode == 'comments' || github.event.inputs.mode == 'both'
+      - name: Sync channel stats & smart auto-reply YouTube comments
+        if: github.event.schedule == '*/30 * * * *' || github.event.inputs.mode == 'comments' || github.event.inputs.mode == 'both'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
@@ -53,6 +53,6 @@ jobs:
         run: |
           git config user.name "Jarvis Bot"
           git config user.email "jarvis-bot@users.noreply.github.com"
-          git add data/daily_brief.json data/pending_comments.json
-          git diff --cached --quiet || git commit -m "Jarvis auto update: brief/comments"
+          git add data/daily_brief.json data/pending_comments.json data/channel_snapshot.json
+          git diff --cached --quiet || git commit -m "Jarvis auto update: channel/comments/brief"
           git push

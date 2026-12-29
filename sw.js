@@ -1,15 +1,16 @@
-const CACHE_NAME = 'jarvis-facts-ai-v7';
+const CACHE_NAME = 'jarvis-facts-ai-v8';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
-  './styles.css?v=7',
+  './styles.css?v=8',
   './app.js',
-  './app.js?v=7',
+  './app.js?v=8',
   './manifest.json',
   './icons/icon.svg',
   './data/daily_brief.json',
-  './data/pending_comments.json'
+  './data/pending_comments.json',
+  './data/channel_snapshot.json'
 ];
 
 self.addEventListener('install', (event) => {

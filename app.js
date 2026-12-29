@@ -224,11 +224,17 @@
     }
   }
 
+  function stripDemoComments(list) {
+    return Array.isArray(list) ? list.filter((c) => c && !String(c.id || '').startsWith('demo-')) : [];
+  }
+
   function normalizeState(parsed) {
     const merged = { ...structuredClone(defaultState), ...(parsed || {}) };
     if (!merged.geminiModel || DEPRECATED_MODELS.has(merged.geminiModel)) {
       merged.geminiModel = 'gemini-3.5-flash-lite';
     }
+    merged.pendingComments = stripDemoComments(merged.pendingComments);
+    merged.autoReplied = stripDemoComments(merged.autoReplied);
     return merged;
   }
 
@@ -493,25 +499,51 @@
     }
   }
 
-  // Load seed data from ./data/*.json (also picks up GitHub Actions updates automatically!)
+  // Load live bot-synced data from ./data/*.json (written every 30 min by 24/7 GitHub Actions)
   async function loadSeedData() {
     try {
-      const [briefRes, commRes] = await Promise.allSettled([
+      const [briefRes, commRes, chRes] = await Promise.allSettled([
         fetch('./data/daily_brief.json', { cache: 'no-store' }),
-        fetch('./data/pending_comments.json', { cache: 'no-store' })
+        fetch('./data/pending_comments.json', { cache: 'no-store' }),
+        fetch('./data/channel_snapshot.json', { cache: 'no-store' })
       ]);
       if (briefRes.status === 'fulfilled' && briefRes.value.ok) {
         const brief = await briefRes.value.json();
-        if (!state.dailyBrief || brief.generated_at > (state.dailyBrief.generated_at || '')) {
+        if (!state.dailyBrief || (brief.generated_at && brief.generated_at > (state.dailyBrief.generated_at || ''))) {
           state.dailyBrief = brief;
+        }
+      }
+      if (chRes.status === 'fulfilled' && chRes.value.ok) {
+        const snap = await chRes.value.json();
+        if (snap && snap.channel && snap.channel.title) {
+          const isNewer = !state.ytChannel?.syncedAtIso || (snap.synced_at && snap.synced_at > state.ytChannel.syncedAtIso);
+          if (!state.ytChannel?.title || isNewer) {
+            state.ytChannel = { ...snap.channel, syncedAtIso: snap.synced_at || '' };
+            state.ytRecentVideos = Array.isArray(snap.recent_videos) ? snap.recent_videos : [];
+            if (snap.channel.id && !ytChannelId) ytChannelId = snap.channel.id;
+            if (!ytChannelInfo) ytChannelInfo = state.ytChannel;
+          }
         }
       }
       if (commRes.status === 'fulfilled' && commRes.value.ok) {
         const comm = await commRes.value.json();
-        if (state.pendingComments.length === 0 && state.autoReplied.length === 0) {
-          state.pendingComments = comm.pending_review || [];
-          state.autoReplied = comm.auto_replied || [];
-        }
+        const remotePending = stripDemoComments(comm.pending_review);
+        const remoteReplied = stripDemoComments(comm.auto_replied);
+        const localPending = stripDemoComments(state.pendingComments);
+        const localReplied = stripDemoComments(state.autoReplied);
+        const repliedIds = new Set([...localReplied.map((c) => c.id), ...remoteReplied.map((c) => c.id)]);
+
+        const mergedPendingMap = new Map();
+        [...remotePending, ...localPending].forEach((c) => {
+          if (c && c.id && !repliedIds.has(c.id)) mergedPendingMap.set(c.id, c);
+        });
+        const mergedRepliedMap = new Map();
+        [...remoteReplied, ...localReplied].forEach((c) => {
+          if (c && c.id) mergedRepliedMap.set(c.id, c);
+        });
+
+        state.pendingComments = Array.from(mergedPendingMap.values()).slice(0, 40);
+        state.autoReplied = Array.from(mergedRepliedMap.values()).slice(0, 60);
       }
     } catch { /* fallback below */ }
 
