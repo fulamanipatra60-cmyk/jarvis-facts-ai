@@ -97,6 +97,8 @@
     geminiModel: 'gemini-3.5-flash-lite',
     ytClientId: '',
     ytApiKey: '',
+    ytChannel: null,
+    ytRecentVideos: [],
     autoComments: true,
     speakReply: false,
     longMode: false,
@@ -178,10 +180,14 @@
   function updateConnectionBadge() {
     const badge = $('statusBadge');
     const hasGemini = Boolean(state.geminiKey);
-    const hasYT = Boolean(ytAccessToken);
-    if (hasGemini && hasYT) {
-      badge.textContent = 'Live · Gemini + YouTube ON';
+    const hasLiveYT = Boolean(ytAccessToken);
+    const hasSavedYT = Boolean(state.ytChannel?.title);
+    if (hasGemini && hasLiveYT) {
+      badge.textContent = `Live · ${state.ytChannel?.title || 'YouTube'} ON`;
       badge.style.color = 'var(--green)';
+    } else if (hasGemini && hasSavedYT) {
+      badge.textContent = `Gemini Live · ${state.ytChannel.title}`;
+      badge.style.color = 'var(--amber)';
     } else if (hasGemini) {
       badge.textContent = 'Gemini Live · YT Connect Pending';
       badge.style.color = 'var(--amber)';
@@ -189,6 +195,70 @@
       badge.textContent = 'Demo Mode · ₹0 Setup';
       badge.style.color = 'var(--muted)';
     }
+  }
+
+  // Build crisp real-time YouTube channel memory for Jarvis prompts
+  function buildChannelContext() {
+    const ch = state.ytChannel || ytChannelInfo;
+    if (!ch || !ch.title) {
+      return 'YouTube channel status: NOT connected yet. If user asks about their channel name/stats/videos, politely tell them to tap "Save & Connect YouTube" in Jarvis → ₹0 Setup Guide so you can load their live channel data.';
+    }
+    const vids = (state.ytRecentVideos || []).slice(0, 8);
+    const vidLines = vids.length
+      ? vids.map((v, i) => `${i + 1}. "${v.title}" (${v.views} views, ${v.likes} likes, ${v.comments} comments, ${v.duration || '?'}, published ${v.publishedAt || '?'})`).join('\n')
+      : 'No uploaded videos fetched yet.';
+    const pendingList = (state.pendingComments || []).slice(0, 4).map((c) => `- ${c.author}: "${c.text}"`).join('\n');
+    return `LIVE CONNECTED YOUTUBE CHANNEL DATA (${ytAccessToken ? 'OAuth live token active' : 'Saved snapshot from ' + (ch.syncedAt || 'last sync') + ' — ask to reconnect OAuth only if they want to upload or post replies right now'}):
+- Channel Name: ${ch.title}
+- Channel Handle: ${ch.handle || 'N/A'}
+- Channel ID: ${ch.id || ytChannelId || 'N/A'}
+- Subscribers: ${ch.subs}
+- Total Views: ${ch.views}
+- Total Videos: ${ch.videos}
+- Recent Uploaded Videos:\n${vidLines}
+- Today's Daily Brief Topic: ${state.dailyBrief?.topic || 'None'}
+- Pending Comments Needing Permission (${(state.pendingComments || []).length}):\n${pendingList || 'None'}
+- Auto-Replied Comments Count: ${(state.autoReplied || []).length}`;
+  }
+
+  function parseIsoDuration(iso) {
+    const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso || '');
+    if (!m) return '';
+    const h = Number(m[1] || 0);
+    const min = Number(m[2] || 0);
+    const sec = Number(m[3] || 0);
+    if (h > 0) return `${h}h ${min}m`;
+    if (min > 0) return `${min}m ${sec}s`;
+    return `${sec}s`;
+  }
+
+  function renderChannelCard() {
+    const ch = state.ytChannel;
+    if (!ch || !ch.title) {
+      $('ytConnChip').textContent = 'Not Connected';
+      $('ytConnChip').className = 'chip';
+      return;
+    }
+    const isLive = Boolean(ytAccessToken);
+    $('ytConnChip').textContent = isLive ? 'Live Connected' : 'Saved (Tap to Refresh)';
+    $('ytConnChip').className = isLive ? 'chip chip-green' : 'chip chip-amber';
+    if ($('ytAuthStatus')) {
+      $('ytAuthStatus').textContent = isLive
+        ? `Live Connected: ${ch.title} (${ch.subs} subs)`
+        : `Saved channel: ${ch.title} (${ch.subs} subs) — upload/comments ke liye ek baar reconnect tap karo.`;
+    }
+    const vids = (state.ytRecentVideos || []).slice(0, 3);
+    const vidsHtml = vids.length
+      ? `<div class="small muted mt-xs"><strong>Latest Videos:</strong><br>${vids.map((v) => `• ${esc(v.title.slice(0, 48))} (${esc(v.views)} views)`).join('<br>')}</div>`
+      : '';
+    $('channelStatsWrap').innerHTML = `
+      <strong>${esc(ch.title)}</strong>${ch.handle ? ` <span class="muted small">(${esc(ch.handle)})</span>` : ''}
+      <div class="score-grid mt-xs">
+        <div class="score-box"><div class="score-num">${esc(ch.subs)}</div><div class="score-name">Subs</div></div>
+        <div class="score-box"><div class="score-num">${esc(ch.views)}</div><div class="score-name">Views</div></div>
+        <div class="score-box"><div class="score-num">${esc(ch.videos)}</div><div class="score-name">Videos</div></div>
+      </div>
+      ${vidsHtml}`;
   }
 
   // Navigation
@@ -215,14 +285,14 @@
   }
 
   // Gemini API Wrapper (Client-side Free Tier with automatic 404/429/500/503 fallback & retry)
-  async function callGemini(prompt, { system = '', jsonMode = false } = {}) {
+  async function callGemini(prompt, { system = '', jsonMode = false, contents = null } = {}) {
     if (!state.geminiKey) {
       throw new Error('NO_GEMINI_KEY');
     }
     const primary = state.geminiModel || 'gemini-3.5-flash-lite';
     const candidates = [primary, ...FALLBACK_GEMINI_MODELS.filter((m) => m !== primary)];
     const body = {
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      contents: contents || [{ role: 'user', parts: [{ text: prompt }] }],
       generationConfig: {
         temperature: 0.8,
         ...(jsonMode ? { responseMimeType: 'application/json' } : {})
@@ -489,6 +559,10 @@
       const trendCtx = trends.length
         ? `Recent trending YouTube Hindi facts titles for inspiration (don't copy, find a fresher angle):\n${trends.map((t) => `- ${t.title} (${t.channel})`).join('\n')}`
         : 'Pick a high-curiosity, genuinely true, surprising fact popular with Indian youth.';
+      const existingTitles = (state.ytRecentVideos || []).map((v) => v.title).slice(0, 8);
+      const avoidCtx = existingTitles.length
+        ? `\nChannel "${state.ytChannel?.title || ''}" has ALREADY uploaded these videos (do NOT repeat them):\n${existingTitles.map((t) => `- ${t}`).join('\n')}`
+        : '';
 
       const system = `You are Jarvis, a friendly, sharp Indian YouTube Shorts strategist & scriptwriter specializing in faceless Hinglish Facts channels.
 CRITICAL RULES:
@@ -500,7 +574,7 @@ CRITICAL RULES:
 
       const prompt = `${topicInput ? `Write a script about this exact topic: "${topicInput}".` : `Research & pick 1 viral, fresh fact topic in category: "${cat}".`}
 Format: ${isLong ? 'Long YouTube Video (3-5 min)' : 'YouTube Short (vertical, tight retention)'}.
-${trendCtx}
+${trendCtx}${avoidCtx}
 
 Return ONLY valid JSON with these exact keys:
 {
@@ -707,9 +781,16 @@ Return ONLY valid JSON:
   async function fetchChannelInfo() {
     if (!ytAccessToken) return;
     try {
-      const res = await fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true', {
+      const res = await fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&mine=true', {
         headers: { Authorization: `Bearer ${ytAccessToken}` }
       });
+      if (res.status === 401) {
+        ytAccessToken = '';
+        updateConnectionBadge();
+        renderChannelCard();
+        $('ytAuthStatus').textContent = 'Session expire ho gaya — ek baar "Save & Connect YouTube" dubara tap karo.';
+        return;
+      }
       const data = await res.json();
       const ch = data.items?.[0];
       if (!ch) {
@@ -717,23 +798,61 @@ Return ONLY valid JSON:
         return;
       }
       ytChannelId = ch.id;
-      ytChannelInfo = {
-        title: ch.snippet?.title,
+      const syncedAt = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const channelObj = {
+        id: ch.id,
+        title: ch.snippet?.title || '',
+        handle: ch.snippet?.customUrl || '',
+        description: (ch.snippet?.description || '').slice(0, 240),
         subs: Number(ch.statistics?.subscriberCount || 0).toLocaleString('en-IN'),
         views: Number(ch.statistics?.viewCount || 0).toLocaleString('en-IN'),
-        videos: Number(ch.statistics?.videoCount || 0).toLocaleString('en-IN')
+        videos: Number(ch.statistics?.videoCount || 0).toLocaleString('en-IN'),
+        syncedAt
       };
-      $('ytConnChip').textContent = 'Connected';
-      $('ytConnChip').className = 'chip chip-green';
-      $('ytAuthStatus').textContent = `Connected: ${ytChannelInfo.title} (${ytChannelInfo.subs} subs)`;
-      $('channelStatsWrap').innerHTML = `
-        <strong>${esc(ytChannelInfo.title)}</strong>
-        <div class="score-grid mt-xs">
-          <div class="score-box"><div class="score-num">${esc(ytChannelInfo.subs)}</div><div class="score-name">Subs</div></div>
-          <div class="score-box"><div class="score-num">${esc(ytChannelInfo.views)}</div><div class="score-name">Views</div></div>
-          <div class="score-box"><div class="score-num">${esc(ytChannelInfo.videos)}</div><div class="score-name">Videos</div></div>
-        </div>`;
-      toast(`Connected: ${ytChannelInfo.title} ✅`);
+
+      // Fetch up to 10 recent uploaded videos + stats so Jarvis knows every video
+      let recentVideos = [];
+      const uploadsPlaylistId = ch.contentDetails?.relatedPlaylists?.uploads;
+      if (uploadsPlaylistId) {
+        try {
+          const plRes = await fetch(
+            `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=10`,
+            { headers: { Authorization: `Bearer ${ytAccessToken}` } }
+          );
+          if (plRes.ok) {
+            const plData = await plRes.json();
+            const vidIds = (plData.items || [])
+              .map((it) => it.contentDetails?.videoId)
+              .filter(Boolean);
+            if (vidIds.length) {
+              const vRes = await fetch(
+                `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${encodeURIComponent(vidIds.join(','))}`,
+                { headers: { Authorization: `Bearer ${ytAccessToken}` } }
+              );
+              if (vRes.ok) {
+                const vData = await vRes.json();
+                recentVideos = (vData.items || []).map((v) => ({
+                  id: v.id,
+                  title: v.snippet?.title || 'Untitled',
+                  views: Number(v.statistics?.viewCount || 0).toLocaleString('en-IN'),
+                  likes: Number(v.statistics?.likeCount || 0).toLocaleString('en-IN'),
+                  comments: Number(v.statistics?.commentCount || 0).toLocaleString('en-IN'),
+                  duration: parseIsoDuration(v.contentDetails?.duration),
+                  publishedAt: (v.snippet?.publishedAt || '').slice(0, 10)
+                }));
+              }
+            }
+          }
+        } catch { /* non-fatal */ }
+      }
+
+      ytChannelInfo = channelObj;
+      state.ytChannel = channelObj;
+      state.ytRecentVideos = recentVideos;
+      saveState();
+      updateConnectionBadge();
+      renderChannelCard();
+      toast(`Connected: ${channelObj.title} (${recentVideos.length} videos loaded) ✅`);
     } catch (e) {
       $('ytAuthStatus').textContent = `Channel error: ${e.message}`;
     }
@@ -977,12 +1096,29 @@ Return ONLY JSON:
     try {
       let reply = '';
       if (!state.geminiKey) {
-        reply = `Demo mode mein hoon boss! Agar tum live AI dimaag chahte ho to "₹0 Setup Guide" tab mein FREE Gemini API key paste kar do (no card).\n\nWaise quick jawab: Shorts ke liye pehle 2 seconds mein direct shock/question hook rakho, 30–45s tight script bolo, aur zero filler rakho!`;
+        if (state.ytChannel?.title && /channel|naam|name|subs|view|video/i.test(msg)) {
+          reply = `Boss, tumhare channel ka naam "${state.ytChannel.title}" hai (${state.ytChannel.subs} subs, ${state.ytChannel.views} views, ${state.ytChannel.videos} videos)! Full AI chat ke liye Setup tab mein Gemini API key add kar do.`;
+        } else {
+          reply = `Demo mode mein hoon boss! Agar tum live AI dimaag chahte ho to "₹0 Setup Guide" tab mein FREE Gemini API key paste kar do (no card).\n\nWaise quick jawab: Shorts ke liye pehle 2 seconds mein direct shock/question hook rakho, 30–45s tight script bolo, aur zero filler rakho!`;
+        }
       } else {
-        const ctx = `User is a student & motion graphics editor running a faceless Hinglish Facts YouTube Shorts channel (NO face, NO editing tips needed unless explicitly asked). Pending comments needing permission: ${state.pendingComments.length}. Auto-replied: ${state.autoReplied.length}.`;
-        reply = await callGemini(msg, {
-          system: `You are Jarvis, a super friendly, smart, practical Indian AI assistant for digital content creation. You deeply understand YouTube Shorts, Instagram Reels, Facebook Reels algorithms, modern AI tools (Gemini, ChatGPT, Claude prompting & research), and Hindi/Hinglish facts storytelling. Always reply in concise, warm Hinglish. Remember: NEVER give unsolicited video editing tips because the user is a motion graphics editor. Context: ${ctx}`
-        });
+        const channelCtx = buildChannelContext();
+        const system = `You are Jarvis, a super friendly, sharp, practical Indian AI assistant managing the user's YouTube channel and digital content creation. You deeply understand YouTube Shorts, Instagram Reels, Facebook Reels algorithms, modern AI tools (Gemini, ChatGPT, Claude prompting & research), and Hindi/Hinglish facts storytelling.
+USER PROFILE:
+- Student & motion graphics editor running a faceless Hinglish Facts YouTube Shorts channel.
+- NEVER give unsolicited video editing tips because the user is already a motion graphics editor.
+- Always reply in concise, warm Roman Hinglish.
+- Always answer accurately using the real channel data below (never say "nahi pata" when the channel data is present below!).
+
+${channelCtx}`;
+
+        // Pass last 8 turns starting cleanly with a 'user' message
+        let recent = state.chatHistory.slice(-8).map((m) => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: String(m.text || '') }]
+        }));
+        while (recent.length > 1 && recent[0].role !== 'user') recent.shift();
+        reply = await callGemini(msg, { system, contents: recent });
       }
       state.chatHistory.push({ role: 'jarvis', text: reply });
       if (state.chatHistory.length > 30) state.chatHistory = state.chatHistory.slice(-30);
@@ -1293,7 +1429,10 @@ Return ONLY JSON:
       localStorage.removeItem(STORAGE_KEY);
       state = structuredClone(defaultState);
       ytAccessToken = '';
+      ytChannelId = '';
+      ytChannelInfo = null;
       renderConfig();
+      renderChannelCard();
       renderBrief();
       renderComments();
       renderChat();
@@ -1327,6 +1466,7 @@ Return ONLY JSON:
     renderGreeting();
     await loadSeedData();
     renderConfig();
+    renderChannelCard();
     renderBrief();
     renderScript(state.currentScript);
     renderComments();
