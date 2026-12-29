@@ -118,6 +118,14 @@
     ]
   };
 
+  const FALLBACK_GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
+  const DEPRECATED_MODELS = new Set(['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']);
+
+  // Dual-layer persistence: localStorage + IndexedDB backup so keys survive Android quirks
+  const IDB_NAME = 'jarvis_facts_ai_vault';
+  const IDB_STORE = 'kv';
+  let storageBlocked = false;
+
   let state = loadState();
   let ytAccessToken = '';
   let ytChannelId = '';
@@ -137,14 +145,6 @@
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-
-  const FALLBACK_GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
-  const DEPRECATED_MODELS = new Set(['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']);
-
-  // Dual-layer persistence: localStorage + IndexedDB backup so keys survive Android quirks
-  const IDB_NAME = 'jarvis_facts_ai_vault';
-  const IDB_STORE = 'kv';
-  let storageBlocked = false;
 
   function idbOpen() {
     return new Promise((resolve, reject) => {
