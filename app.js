@@ -214,7 +214,7 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  // Gemini API Wrapper (Client-side Free Tier with automatic 404 fallback)
+  // Gemini API Wrapper (Client-side Free Tier with automatic 404/429/500/503 fallback & retry)
   async function callGemini(prompt, { system = '', jsonMode = false } = {}) {
     if (!state.geminiKey) {
       throw new Error('NO_GEMINI_KEY');
@@ -232,30 +232,46 @@
       body.systemInstruction = { parts: [{ text: system }] };
     }
 
+    let lastStatus = 0;
     let lastErr = '';
-    for (const model of candidates) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        lastErr = `Gemini error (${res.status}): ${errText.slice(0, 180)}`;
-        if (res.status === 404) continue;
-        throw new Error(lastErr);
+    let primaryWas404 = false;
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt === 1) {
+        await new Promise((r) => setTimeout(r, 900));
       }
-      const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error('Gemini ne blank response diya.');
-      if (state.geminiModel !== model) {
-        state.geminiModel = model;
-        const sel = $('cfgGeminiModel');
-        if (sel) sel.value = model;
-        saveState();
+      for (const model of candidates) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          lastStatus = res.status;
+          lastErr = `Gemini error (${res.status}): ${errText.slice(0, 180)}`;
+          if (res.status === 404 && model === primary) primaryWas404 = true;
+          if ([404, 429, 500, 503].includes(res.status)) continue;
+          throw new Error(lastErr);
+        }
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('Gemini ne blank response diya.');
+        // Only permanently switch saved model if the primary model was deprecated (404)
+        if (primaryWas404 && state.geminiModel !== model) {
+          state.geminiModel = model;
+          const sel = $('cfgGeminiModel');
+          if (sel) sel.value = model;
+          saveState();
+        }
+        return text;
       }
-      return text;
+      if (![429, 500, 503].includes(lastStatus)) break;
+    }
+
+    if (lastStatus === 503 || lastStatus === 429) {
+      throw new Error('Google Gemini servers par abhi temporary high load hai (saare backup models busy mile). 15–30 second baad dubara try karo boss!');
     }
     throw new Error(lastErr || 'Koi Gemini model respond nahi kiya.');
   }

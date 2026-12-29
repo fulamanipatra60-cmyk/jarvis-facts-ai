@@ -21,6 +21,7 @@ import datetime
 import json
 import os
 import random
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -72,17 +73,24 @@ def call_gemini(prompt: str, *, system: str = "", json_mode: bool = False) -> st
 
     candidates = [GEMINI_MODEL] + [m for m in FALLBACK_MODELS if m != GEMINI_MODEL]
     last_err: Exception | None = None
-    for model in candidates:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(api_key)}"
-        try:
-            data = http_json(url, method="POST", payload=body)
-            return data["candidates"][0]["content"]["parts"][0]["text"]
-        except urllib.error.HTTPError as exc:
-            last_err = exc
-            if exc.code == 404:
-                print(f"[warn] model {model} returned 404, trying fallback...")
-                continue
-            raise
+    last_code: int = 0
+    for attempt in range(2):
+        if attempt == 1:
+            time.sleep(1.5)
+        for model in candidates:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(api_key)}"
+            try:
+                data = http_json(url, method="POST", payload=body)
+                return data["candidates"][0]["content"]["parts"][0]["text"]
+            except urllib.error.HTTPError as exc:
+                last_err = exc
+                last_code = exc.code
+                if exc.code in {404, 429, 500, 503}:
+                    print(f"[warn] model {model} returned {exc.code}, trying fallback...")
+                    continue
+                raise
+        if last_code not in {429, 500, 503}:
+            break
     raise RuntimeError(f"All Gemini models failed: {last_err}")
 
 
