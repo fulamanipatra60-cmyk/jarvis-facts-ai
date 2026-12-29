@@ -149,14 +149,38 @@
   function idbOpen() {
     return new Promise((resolve, reject) => {
       if (!('indexedDB' in window)) return reject(new Error('No IDB'));
-      const req = indexedDB.open(IDB_NAME, 1);
-      req.onupgradeneeded = () => {
-        if (!req.result.objectStoreNames.contains(IDB_STORE)) {
-          req.result.createObjectStore(IDB_STORE);
-        }
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
+      let done = false;
+      const timer = setTimeout(() => {
+        if (!done) { done = true; reject(new Error('IDB timeout')); }
+      }, 1000);
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+            req.result.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          resolve(req.result);
+        };
+        req.onerror = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          reject(req.error);
+        };
+        req.onblocked = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          reject(new Error('IDB blocked'));
+        };
+      } catch (e) {
+        if (!done) { done = true; clearTimeout(timer); reject(e); }
+      }
     });
   }
 
@@ -1669,25 +1693,44 @@ ${channelCtx}`;
     });
   }
 
-  // Boot — restore from IndexedDB vault FIRST so loadSeedData never overwrites saved keys
-  (async function init() {
-    renderGreeting();
-    await restoreFromVaultIfNeeded();
-    hydrateRuntimeToken();
-    await loadSeedData();
-    renderConfig();
-    renderChannelCard();
-    if (state.geminiKey && $('geminiTestStatus')) {
-      $('geminiTestStatus').textContent = '✅ Saved key phone mein safe hai (refresh pe bhi nahi jayegi).';
-      $('geminiTestStatus').style.color = 'var(--green)';
-    } else if (storageBlocked && $('geminiTestStatus')) {
-      $('geminiTestStatus').textContent = '⚠️ Ye browser storage block kar raha hai — Incognito/in-app browser band karke normal Chrome mein kholo!';
-      $('geminiTestStatus').style.color = 'var(--rose)';
+  function safeRun(label, fn) {
+    try {
+      fn();
+    } catch (e) {
+      console.error(`[Jarvis] ${label} failed:`, e);
     }
-    renderBrief();
-    renderScript(state.currentScript);
-    renderComments();
-    renderChat();
-    bindEvents();
+  }
+
+  // Boot — ALWAYS wire buttons FIRST synchronously so the UI never freezes on Android
+  (function init() {
+    safeRun('bindEvents', bindEvents);
+    safeRun('renderGreeting', renderGreeting);
+    safeRun('hydrateRuntimeToken', hydrateRuntimeToken);
+    safeRun('renderConfig', renderConfig);
+    safeRun('renderChannelCard', renderChannelCard);
+    safeRun('renderBrief', renderBrief);
+    safeRun('renderScript', () => renderScript(state.currentScript || FALLBACK_FACTS[0]));
+    safeRun('renderComments', renderComments);
+    safeRun('renderChat', renderChat);
+
+    // Async vault restore & seed JSON refresh in background (never blocks buttons!)
+    (async () => {
+      try { await restoreFromVaultIfNeeded(); } catch (e) { console.warn('[Jarvis] vault restore skipped:', e); }
+      safeRun('hydrateRuntimeToken', hydrateRuntimeToken);
+      try { await loadSeedData(); } catch (e) { console.warn('[Jarvis] seed load skipped:', e); }
+      safeRun('renderConfig', renderConfig);
+      safeRun('renderChannelCard', renderChannelCard);
+      if (state.geminiKey && $('geminiTestStatus')) {
+        $('geminiTestStatus').textContent = '✅ Saved key phone mein safe hai (refresh pe bhi nahi jayegi).';
+        $('geminiTestStatus').style.color = 'var(--green)';
+      } else if (storageBlocked && $('geminiTestStatus')) {
+        $('geminiTestStatus').textContent = '⚠️ Ye browser storage block kar raha hai — Incognito/in-app browser band karke normal Chrome mein kholo!';
+        $('geminiTestStatus').style.color = 'var(--rose)';
+      }
+      safeRun('renderBrief', renderBrief);
+      if (state.currentScript) safeRun('renderScript', () => renderScript(state.currentScript));
+      safeRun('renderComments', renderComments);
+      safeRun('renderChat', renderChat);
+    })();
   })();
 })();

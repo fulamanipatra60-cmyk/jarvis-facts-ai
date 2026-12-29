@@ -1,9 +1,11 @@
-const CACHE_NAME = 'jarvis-facts-ai-v5';
+const CACHE_NAME = 'jarvis-facts-ai-v6';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
+  './styles.css?v=6',
   './app.js',
+  './app.js?v=6',
   './manifest.json',
   './icons/icon.svg',
   './data/daily_brief.json',
@@ -28,27 +30,22 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Never cache external API calls (Gemini / YouTube / Google OAuth)
+  // Never intercept external API calls (Gemini / YouTube / Google OAuth / Fonts)
   if (url.origin !== location.origin) return;
 
-  // Network-first for JSON data so GitHub Actions updates show immediately
-  if (url.pathname.endsWith('.json')) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-          return res;
-        })
-        .catch(() => caches.match(req))
-    );
-    return;
-  }
-
-  // Cache-first for app shell
+  // Network-first for ALL app files so Android Chrome never mixes old HTML with new JS
   event.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req))
+    fetch(req, { cache: 'no-store' })
+      .then((res) => {
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });
