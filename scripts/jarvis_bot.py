@@ -252,6 +252,7 @@ def run_auto_comments() -> None:
             continue
 
         prompt = f"""Classify this YouTube comment on an Indian Hinglish Facts Shorts channel and write a natural matching reply.
+Commenter name: "{author}"
 Comment: "{text}"
 
 Rules:
@@ -259,6 +260,7 @@ Rules:
 - funny -> witty friendly Hinglish reply
 - praise -> warm thank-you Hinglish reply
 - suggestion -> appreciate idea
+- Keep it gender-neutral unless commenter uses gendered words (do NOT call everyone "bhai" or "bro").
 - unclear_language -> unfamiliar/mixed regional language/slang where you are NOT 100% sure
 - sensitive -> asks for personal contact/number/collab/money, controversy, hate, or spam
 

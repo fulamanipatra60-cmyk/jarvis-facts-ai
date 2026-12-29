@@ -97,6 +97,8 @@
     geminiModel: 'gemini-3.5-flash-lite',
     ytClientId: '',
     ytApiKey: '',
+    ytAccessToken: '',
+    ytTokenExpiresAt: 0,
     ytChannel: null,
     ytRecentVideos: [],
     autoComments: true,
@@ -139,24 +141,116 @@
   const FALLBACK_GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
   const DEPRECATED_MODELS = new Set(['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']);
 
+  // Dual-layer persistence: localStorage + IndexedDB backup so keys survive Android quirks
+  const IDB_NAME = 'jarvis_facts_ai_vault';
+  const IDB_STORE = 'kv';
+  let storageBlocked = false;
+
+  function idbOpen() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('No IDB'));
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+          req.result.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbSet(key, val) {
+    try {
+      const db = await idbOpen();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(val, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch { /* ignore if blocked */ }
+  }
+
+  async function idbGet(key) {
+    try {
+      const db = await idbOpen();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result ?? null);
+        req.onerror = () => reject(req.error);
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  function hydrateRuntimeToken() {
+    if (state.ytAccessToken && state.ytTokenExpiresAt && Date.now() < state.ytTokenExpiresAt - 60000) {
+      ytAccessToken = state.ytAccessToken;
+    } else if (!ytAccessToken) {
+      ytAccessToken = '';
+    }
+    if (state.ytChannel?.id && !ytChannelId) {
+      ytChannelId = state.ytChannel.id;
+    }
+    if (state.ytChannel?.title && !ytChannelInfo) {
+      ytChannelInfo = state.ytChannel;
+    }
+  }
+
+  function normalizeState(parsed) {
+    const merged = { ...structuredClone(defaultState), ...(parsed || {}) };
+    if (!merged.geminiModel || DEPRECATED_MODELS.has(merged.geminiModel)) {
+      merged.geminiModel = 'gemini-3.5-flash-lite';
+    }
+    return merged;
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return structuredClone(defaultState);
-      const merged = { ...structuredClone(defaultState), ...JSON.parse(raw) };
-      if (!merged.geminiModel || DEPRECATED_MODELS.has(merged.geminiModel)) {
-        merged.geminiModel = 'gemini-3.5-flash-lite';
-      }
-      return merged;
+      return normalizeState(JSON.parse(raw));
     } catch {
+      storageBlocked = true;
       return structuredClone(defaultState);
     }
+  }
+
+  async function restoreFromVaultIfNeeded() {
+    const vault = await idbGet(STORAGE_KEY);
+    if (!vault) return;
+    const needsKey = !state.geminiKey && vault.geminiKey;
+    const needsClient = !state.ytClientId && vault.ytClientId;
+    const needsChannel = !state.ytChannel?.title && vault.ytChannel?.title;
+    const needsToken = !state.ytAccessToken && vault.ytAccessToken && Date.now() < (vault.ytTokenExpiresAt || 0) - 60000;
+    if (needsKey || needsClient || needsChannel || needsToken) {
+      state = normalizeState({
+        ...vault,
+        ...state,
+        geminiKey: state.geminiKey || vault.geminiKey || '',
+        ytClientId: state.ytClientId || vault.ytClientId || '',
+        ytApiKey: state.ytApiKey || vault.ytApiKey || '',
+        ytAccessToken: (state.ytTokenExpiresAt > Date.now() ? state.ytAccessToken : '') || vault.ytAccessToken || '',
+        ytTokenExpiresAt: Math.max(state.ytTokenExpiresAt || 0, vault.ytTokenExpiresAt || 0),
+        ytChannel: state.ytChannel || vault.ytChannel || null,
+        ytRecentVideos: (state.ytRecentVideos?.length ? state.ytRecentVideos : vault.ytRecentVideos) || []
+      });
+      saveState();
+    }
+    hydrateRuntimeToken();
   }
 
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch { /* ignore quota */ }
+      storageBlocked = false;
+    } catch {
+      storageBlocked = true;
+    }
+    idbSet(STORAGE_KEY, state);
   }
 
   let toastTimer = null;
@@ -744,7 +838,54 @@ Return ONLY valid JSON:
     }
   }
 
-  // YouTube OAuth Connect (Client-side GIS)
+  // YouTube OAuth Connect (Client-side GIS with saved token + 1-tap silent reconnect)
+  function validateClientId(clientId) {
+    if (!clientId) return 'Pehle Google OAuth Client ID paste karo.';
+    if (/^GOCSPX-/i.test(clientId)) return 'Ye Client Secret lag raha hai! "Client ID" copy karo (jo .apps.googleusercontent.com pe khatam hota hai).';
+    if (/^AIza/i.test(clientId)) return 'Ye API Key lag rahi hai! Upar "Google OAuth Client ID" box mein .apps.googleusercontent.com wala ID paste karo.';
+    if (!clientId.endsWith('.apps.googleusercontent.com')) return 'Client ID aadha lag raha hai — uske end mein ".apps.googleusercontent.com" hona chahiye.';
+    return '';
+  }
+
+  function storeYtToken(token, expiresInSec) {
+    ytAccessToken = token || '';
+    state.ytAccessToken = ytAccessToken;
+    state.ytTokenExpiresAt = ytAccessToken ? Date.now() + (Math.max(300, Number(expiresInSec) || 3500) * 1000) : 0;
+    saveState();
+  }
+
+  function ensureYouTubeToken() {
+    hydrateRuntimeToken();
+    if (ytAccessToken && state.ytTokenExpiresAt && Date.now() < state.ytTokenExpiresAt - 60000) {
+      return Promise.resolve(true);
+    }
+    const clientId = (state.ytClientId || $('cfgYtClientId')?.value || '').trim();
+    if (!clientId || validateClientId(clientId)) return Promise.resolve(false);
+    if (!window.google || !google.accounts || !google.accounts.oauth2) return Promise.resolve(false);
+
+    return new Promise((resolve) => {
+      try {
+        const tc = google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: YT_SCOPES,
+          callback: async (resp) => {
+            if (resp.error || !resp.access_token) {
+              resolve(false);
+              return;
+            }
+            storeYtToken(resp.access_token, resp.expires_in);
+            updateConnectionBadge();
+            resolve(true);
+          },
+          error_callback: () => resolve(false)
+        });
+        tc.requestAccessToken({ prompt: '' });
+      } catch {
+        resolve(false);
+      }
+    });
+  }
+
   function connectYouTube() {
     const clientId = $('cfgYtClientId').value.trim();
     const apiKey = $('cfgYtApiKey').value.trim();
@@ -752,8 +893,10 @@ Return ONLY valid JSON:
     state.ytApiKey = apiKey;
     saveState();
 
-    if (!clientId) {
-      $('ytAuthStatus').textContent = 'Pehle Google OAuth Client ID paste karo (₹0 setup guide follow karo).';
+    const err = validateClientId(clientId);
+    if (err) {
+      $('ytAuthStatus').textContent = `❌ ${err}`;
+      $('ytAuthStatus').style.color = 'var(--rose)';
       return;
     }
     if (!window.google || !google.accounts || !google.accounts.oauth2) {
@@ -767,15 +910,18 @@ Return ONLY valid JSON:
       callback: async (resp) => {
         if (resp.error) {
           $('ytAuthStatus').textContent = `Login fail: ${resp.error}`;
+          $('ytAuthStatus').style.color = 'var(--rose)';
           return;
         }
-        ytAccessToken = resp.access_token;
-        $('ytAuthStatus').textContent = 'YouTube Connected! Channel info load ho raha hai...';
+        storeYtToken(resp.access_token, resp.expires_in);
+        $('ytAuthStatus').textContent = 'YouTube Connected! Channel info & videos load ho rahe hain...';
+        $('ytAuthStatus').style.color = 'var(--green)';
         updateConnectionBadge();
         await fetchChannelInfo();
       }
     });
-    tokenClient.requestAccessToken({ prompt: 'consent' });
+    // Use silent/1-tap reconnect if user already connected once before
+    tokenClient.requestAccessToken({ prompt: state.ytChannel?.id ? '' : 'consent' });
   }
 
   async function fetchChannelInfo() {
@@ -785,10 +931,10 @@ Return ONLY valid JSON:
         headers: { Authorization: `Bearer ${ytAccessToken}` }
       });
       if (res.status === 401) {
-        ytAccessToken = '';
+        storeYtToken('', 0);
         updateConnectionBadge();
         renderChannelCard();
-        $('ytAuthStatus').textContent = 'Session expire ho gaya — ek baar "Save & Connect YouTube" dubara tap karo.';
+        $('ytAuthStatus').textContent = 'Session expire ho gaya — ek baar "Save & Connect YouTube" tap karo (1-tap reconnect!).';
         return;
       }
       const data = await res.json();
@@ -863,8 +1009,9 @@ Return ONLY valid JSON:
     if (!selectedVideoFile) return toast('Pehle gallery se video select karo!');
     const title = $('upTitle').value.trim();
     if (!title) return toast('Title khali nahi ho sakta!');
-    if (!ytAccessToken) {
-      toast('Pehle Jarvis → ₹0 Setup Guide mein YouTube connect karo!');
+    const hasToken = await ensureYouTubeToken();
+    if (!hasToken || !ytAccessToken) {
+      toast('Pehle Jarvis → ₹0 Setup Guide mein 1-tap YouTube connect karo!');
       return switchTab('tab-jarvis', 'setup');
     }
 
@@ -971,96 +1118,129 @@ Return ONLY valid JSON:
     btn.textContent = 'Comments check ho rahe hain...';
 
     try {
-      if (!ytAccessToken || !ytChannelId) {
-        toast('Demo Mode: sample comments dikh rahe hain. Live sync ke liye YouTube connect karo!');
-        return;
+      const hasToken = await ensureYouTubeToken();
+      const chId = ytChannelId || state.ytChannel?.id || '';
+      if (!hasToken || !ytAccessToken || !chId) {
+        toast('YouTube session expired hai — Setup tab mein 1-tap "Save & Connect YouTube" dabao!');
+        return switchTab('tab-jarvis', 'setup');
       }
 
-      const res = await fetch(`https://www.googleapis.com/youtube/v3/commentThreads?part=snippet,replies&allThreadsRelatedToChannelId=${encodeURIComponent(ytChannelId)}&maxResults=15&order=time`, {
+      const res = await fetch(`https://www.googleapis.com/youtube/v3/commentThreads?part=snippet,replies&allThreadsRelatedToChannelId=${encodeURIComponent(chId)}&maxResults=20&order=time`, {
         headers: { Authorization: `Bearer ${ytAccessToken}` }
       });
+      if (res.status === 401) {
+        storeYtToken('', 0);
+        updateConnectionBadge();
+        renderChannelCard();
+        toast('YouTube session expire ho gaya — 1-tap reconnect karo!');
+        return switchTab('tab-jarvis', 'setup');
+      }
       if (!res.ok) throw new Error(`Comments API error (${res.status})`);
       const data = await res.json();
       const threads = data.items || [];
 
+      const titleMap = new Map((state.ytRecentVideos || []).map((v) => [v.id, v.title]));
       const knownIds = new Set([
         ...state.pendingComments.map((c) => c.id),
         ...state.autoReplied.map((c) => c.id)
       ]);
 
       let newCount = 0;
+      let repliedCount = 0;
+      let queuedCount = 0;
       for (const th of threads) {
         const top = th.snippet?.topLevelComment;
         if (!top) continue;
         const cid = top.id;
         if (knownIds.has(cid)) continue;
-        // Skip comments already replied to by channel or self
         const authorCh = top.snippet?.authorChannelId?.value;
-        if (authorCh === ytChannelId) continue;
+        if (authorCh === chId) continue;
         if ((th.snippet?.totalReplyCount || 0) > 0) continue;
 
-        const text = top.snippet?.textOriginal || '';
+        const text = (top.snippet?.textOriginal || '').trim();
         const author = top.snippet?.authorDisplayName || 'Viewer';
+        const videoTitle = titleMap.get(th.snippet?.videoId) || 'Channel Video';
+        if (!text) continue;
         newCount++;
 
         let classification = {
           intent: 'unclear_language',
           confidence: 0.4,
           reason: 'Gemini key missing — manual confirm recommended.',
-          reply: 'Comment ke liye thanks bhai! 🙌'
+          reply: 'Comment ke liye thank you! 🙌'
         };
 
-        if (state.geminiKey) {
-          const raw = await callGemini(
-            `Classify this YouTube comment on an Indian Hinglish Facts channel and draft a matching natural reply.
+        try {
+          if (state.geminiKey) {
+            const raw = await callGemini(
+              `Classify this YouTube comment on an Indian Hinglish Facts channel and draft a matching natural reply.
+Video title: "${videoTitle}"
+Commenter name: "${author}"
 Comment: "${text}"
 
 Rules:
-- Match viewer vibe: funny -> witty friendly Hinglish reply; question -> helpful accurate answer; praise -> warm thank-you; suggestion -> appreciate it.
+- Match viewer vibe: funny -> witty friendly Hinglish reply; question -> helpful accurate answer; praise -> warm thank-you; suggestion -> appreciate the idea.
+- Keep it gender-neutral unless the commenter clearly uses gendered words (do NOT call everyone "bhai" or "bro" — use warm friendly tone like "Shukriya!", "Bilkul!", "Sahi pakda!", etc.).
 - Set intent="unclear_language" if language is unfamiliar/mixed regional/slang you are not 100% confident about OR intent="sensitive" if asking for personal info, spam, hate, collab/money, or controversy.
-- Keep reply short (1 sentence, friendly Indian creator tone, no robotic text).
+- Keep reply short (1 natural sentence, no robotic text).
 
 Return ONLY JSON:
 {"intent":"question|funny|praise|suggestion|unclear_language|sensitive|spam","confidence":0.0,"reason":"short reason if needs review","reply":"string"}`,
-            { jsonMode: true }
-          );
-          classification = safeParseJson(raw);
-        }
+              { jsonMode: true }
+            );
+            classification = safeParseJson(raw);
+          }
 
-        const needsPermission =
-          ['unclear_language', 'sensitive', 'spam'].includes(classification.intent) ||
-          (classification.confidence || 0) < 0.7 ||
-          !state.autoComments;
+          const needsPermission =
+            ['unclear_language', 'sensitive', 'spam'].includes(classification.intent) ||
+            (classification.confidence || 0) < 0.7 ||
+            !state.autoComments;
 
-        if (needsPermission) {
+          if (needsPermission) {
+            state.pendingComments.unshift({
+              id: cid,
+              author,
+              video_title: videoTitle,
+              text,
+              detected_intent: classification.intent,
+              reason: classification.reason || 'Language ya context confirm karo.',
+              suggested_reply: classification.reply,
+              confidence: classification.confidence,
+              timestamp: 'Just now'
+            });
+            queuedCount++;
+          } else {
+            await postYouTubeReply(cid, classification.reply);
+            state.autoReplied.unshift({
+              id: cid,
+              author,
+              video_title: videoTitle,
+              text,
+              detected_intent: classification.intent,
+              reply_sent: classification.reply,
+              timestamp: 'Auto just now'
+            });
+            repliedCount++;
+          }
+        } catch (itemErr) {
           state.pendingComments.unshift({
             id: cid,
             author,
-            video_title: 'Latest Video',
+            video_title: videoTitle,
             text,
-            detected_intent: classification.intent,
-            reason: classification.reason || 'Language ya context confirm karo.',
-            suggested_reply: classification.reply,
-            confidence: classification.confidence,
+            detected_intent: 'review',
+            reason: `Auto-reply pause hua: ${itemErr.message.slice(0, 70)}`,
+            suggested_reply: classification.reply || 'Thank you so much for watching! 🙌',
+            confidence: 0.3,
             timestamp: 'Just now'
           });
-        } else {
-          await postYouTubeReply(cid, classification.reply);
-          state.autoReplied.unshift({
-            id: cid,
-            author,
-            video_title: 'Latest Video',
-            text,
-            detected_intent: classification.intent,
-            reply_sent: classification.reply,
-            timestamp: 'Auto just now'
-          });
+          queuedCount++;
         }
       }
 
       saveState();
       renderComments();
-      toast(newCount ? `${newCount} naye comments process ho gaye!` : 'Koi naya unreplied comment nahi mila.');
+      toast(newCount ? `${repliedCount} auto-replied, ${queuedCount} permission queue mein!` : 'Koi naya unreplied comment nahi mila.');
     } catch (e) {
       toast(e.message);
     } finally {
@@ -1400,7 +1580,29 @@ ${channelCtx}`;
       saveState();
     });
 
-    // Setup
+    // Setup — auto-save immediately on paste/type so keys never get lost even without tapping Save
+    const autoSaveKey = () => {
+      state.geminiKey = $('cfgGeminiKey').value.trim();
+      state.geminiModel = $('cfgGeminiModel').value;
+      state.ytClientId = $('cfgYtClientId').value.trim();
+      state.ytApiKey = $('cfgYtApiKey').value.trim();
+      saveState();
+      updateConnectionBadge();
+      const s = $('geminiTestStatus');
+      if (state.geminiKey && s && !s.textContent.startsWith('✅')) {
+        s.textContent = storageBlocked
+          ? '⚠️ Browser storage blocked hai! Incognito band karke normal Chrome mein kholo.'
+          : '💾 Key phone mein auto-save ho gayi! Test dabao verify karne ke liye.';
+        s.style.color = storageBlocked ? 'var(--rose)' : 'var(--amber)';
+      }
+    };
+    ['input', 'change'].forEach((ev) => {
+      $('cfgGeminiKey').addEventListener(ev, autoSaveKey);
+      $('cfgGeminiModel').addEventListener(ev, autoSaveKey);
+      $('cfgYtClientId').addEventListener(ev, autoSaveKey);
+      $('cfgYtApiKey').addEventListener(ev, autoSaveKey);
+    });
+
     $('btnSaveGemini').addEventListener('click', async () => {
       state.geminiKey = $('cfgGeminiKey').value.trim();
       state.geminiModel = $('cfgGeminiModel').value;
@@ -1411,12 +1613,17 @@ ${channelCtx}`;
         status.textContent = 'Key clear kar di (Demo Mode active).';
         return;
       }
+      if (storageBlocked) {
+        status.textContent = '⚠️ Warning: Ye browser keys save nahi kar raha (Incognito/in-app browser). Seedha Chrome mein kholo!';
+        status.style.color = 'var(--rose)';
+        return;
+      }
       status.textContent = 'Testing Gemini FREE key...';
       try {
         const ping = await callGemini('Reply with exactly: Jarvis ready boss!');
-        status.textContent = `✅ Success: ${ping.trim().slice(0, 60)}`;
+        status.textContent = `✅ Saved & Live: ${ping.trim().slice(0, 60)}`;
         status.style.color = 'var(--green)';
-        toast('Gemini Live Connected! 🎉');
+        toast('Gemini Key Saved & Live! 🎉');
       } catch (e) {
         status.textContent = `❌ ${e.message}`;
         status.style.color = 'var(--rose)';
@@ -1425,8 +1632,9 @@ ${channelCtx}`;
 
     $('btnConnectYouTube').addEventListener('click', connectYouTube);
 
-    $('btnClearAllData').addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_KEY);
+    $('btnClearAllData').addEventListener('click', async () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+      try { await idbSet(STORAGE_KEY, null); } catch { /* ignore */ }
       state = structuredClone(defaultState);
       ytAccessToken = '';
       ytChannelId = '';
@@ -1461,12 +1669,21 @@ ${channelCtx}`;
     });
   }
 
-  // Boot
+  // Boot — restore from IndexedDB vault FIRST so loadSeedData never overwrites saved keys
   (async function init() {
     renderGreeting();
+    await restoreFromVaultIfNeeded();
+    hydrateRuntimeToken();
     await loadSeedData();
     renderConfig();
     renderChannelCard();
+    if (state.geminiKey && $('geminiTestStatus')) {
+      $('geminiTestStatus').textContent = '✅ Saved key phone mein safe hai (refresh pe bhi nahi jayegi).';
+      $('geminiTestStatus').style.color = 'var(--green)';
+    } else if (storageBlocked && $('geminiTestStatus')) {
+      $('geminiTestStatus').textContent = '⚠️ Ye browser storage block kar raha hai — Incognito/in-app browser band karke normal Chrome mein kholo!';
+      $('geminiTestStatus').style.color = 'var(--rose)';
+    }
     renderBrief();
     renderScript(state.currentScript);
     renderComments();
