@@ -43,6 +43,24 @@ CATEGORIES = [
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
 FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"]
 
+YOUTUBE_KNOWLEDGE_BASE = (
+    "YOUTUBE 2026-2027 POLICIES, YPP & GROWTH RULES:\n"
+    "- YPP Tier 1: 500 subs + 3 public uploads/90d + (3M qualified Shorts/90d OR 3,000 watch hrs/12mo).\n"
+    "- YPP Tier 2 (Full Ads): Through Jan 31, 2027 = 1,000 subs + (10M Shorts/90d OR 4,000 hrs/12mo). "
+    "FROM FEB 1, 2027 (new applicants) = 1,000 subs + (20M Shorts/90d OR 8,000 hrs/365d). "
+    "Ongoing Shorts Creator Pool = rolling 10M/90d (45% creator share on engaged views).\n"
+    "- Inauthentic & Reused Content: AI is NOT banned, but generic/repetitive template slideshows, copied shock-bait, "
+    "and AI personas on sensitive topics fail YPP. Custom motion graphics + original Hinglish VO = SAFE. "
+    "Whole-channel review; never delete videos before appealing (21d appeal / 90d reapply).\n"
+    "- AI Disclosure: Toggle only for realistic AI faces/voices/real events (not stylized motion graphics).\n"
+    "- Shorts Format: Up to 3 min vertical/square, BUT >60s Shorts with Content ID music get BLOCKED globally. "
+    "Viral Facts sweet spot = 30-45s.\n"
+    "- Strikes & Safety: 3 active Copyright/Community strikes (90d) = permanent termination. Avoid misleading clickbait, "
+    "profanity/graphic gore (Yellow $), fake engagement, or unverified claims. '10 sec / credit' is a myth.\n"
+    "- Growth Playbook: Hook first 1-2s (70%+ stayed), 85-110%+ avg % viewed on 30-45s Shorts, shares/comments, "
+    "fresh non-template series, then Long-form bridge (55% ad share, higher RPM)."
+)
+
 
 def http_json(url: str, *, method: str = "GET", headers: dict | None = None, payload: dict | None = None, form: dict | None = None) -> dict:
     hdrs = dict(headers or {})
@@ -156,17 +174,29 @@ def run_daily_brief() -> None:
         else "Pick a genuinely surprising, verifiable fact loved by Indian youth."
     )
 
+    avoid_ctx = ""
+    if CHANNEL_SNAPSHOT_PATH.exists():
+        try:
+            snap = json.loads(CHANNEL_SNAPSHOT_PATH.read_text(encoding="utf-8"))
+            recent_titles = [v.get("title", "") for v in snap.get("recent_videos", [])[:8] if v.get("title")]
+            if recent_titles:
+                avoid_ctx = "\nAlready uploaded on channel (DO NOT repeat):\n" + "\n".join(f"- {t}" for t in recent_titles)
+        except Exception:
+            pass
+
     system = (
-        "You are Jarvis, a sharp Indian YouTube Shorts strategist for a faceless Hinglish Facts channel.\n"
+        "You are Jarvis, a sharp Indian YouTube Shorts Channel Manager for a faceless Hinglish Facts channel. "
+        "Your mission is sustainable growth and safe YPP monetization.\n"
+        f"{YOUTUBE_KNOWLEDGE_BASE}\n"
         "RULES:\n"
         "1. Language: Natural Roman Hinglish.\n"
         "2. ZERO editing tips! NO camera cues, B-roll, zoom, SFX, or '[visual]' notes. The user is a motion graphics editor and wants ONLY spoken voiceover script.\n"
-        "3. Accurate, verifiable facts ONLY with a clear fact_check source.\n"
-        "4. Strong first-line hook (no 'Hello dosto'). Tight 30–45 second sweet spot (75–115 words; max 135 only if needed)."
+        "3. Accurate, verifiable facts ONLY with a clear fact_check source. Non-template fresh angle so it is YPP-safe.\n"
+        "4. Strong first-line hook (no 'Hello dosto'). Tight 30–45 second sweet spot (75–115 words; max 135 only if needed). Keep dark/mystery facts advertiser-friendly."
     )
 
-    prompt = f"""Pick 1 viral fresh fact topic for category: "{category}".
-{trend_ctx}
+    prompt = f"""Pick 1 viral, fresh, YPP-safe fact topic for category: "{category}".
+{trend_ctx}{avoid_ctx}
 
 Return ONLY valid JSON:
 {{
@@ -194,7 +224,7 @@ Return ONLY valid JSON:
 
     source_origin = f"YouTube Live Trends ({len(trends)} videos) + Gemini" if trends else "Gemini AI Knowledge"
     try:
-        critic_prompt = f"""You are a ruthless YouTube Fact-Check & Policy Auditor. Never flatter blindly. Catch weak hooks, bloated length (target 30-45s), misleading clickbait, unverified claims, or policy risk.
+        critic_prompt = f"""You are a ruthless YouTube Fact-Check, YPP 2026-2027 Monetization & Policy Auditor. Never flatter blindly. Catch weak hooks, bloated length (target 30-45s; warn on >60s music block!), misleading clickbait, unverified claims, Inauthentic/Generic template risk, Reused/Copyright risk, AI disclosure need, or Advertiser-Friendly (Yellow $) risk.
 
 Topic: {brief.get('topic', '')}
 Title: {(brief.get('titles') or [''])[0]}
@@ -203,8 +233,8 @@ Script:
 {brief.get('script', '')}
 
 Return ONLY valid JSON:
-{{"verdict":"PASS|WARNING|REJECT","overall_score":0,"scores":{{"hook":0,"retention":0,"title_ctr":0,"accuracy":0,"safety":0}},"why_chosen":"short objective Hinglish line","alerts":["specific mistakes if any"],"auto_fixed":"","fixed_script":"","fixed_title":""}}"""
-        v = parse_json_loose(call_gemini(critic_prompt, json_mode=True))
+{{"verdict":"PASS|WARNING|REJECT","overall_score":0,"scores":{{"hook":0,"retention":0,"title_ctr":0,"accuracy":0,"safety":0}},"why_chosen":"short objective Hinglish line","alerts":["specific mistakes or YPP/policy risks if any"],"auto_fixed":"","fixed_script":"","fixed_title":""}}"""
+        v = parse_json_loose(call_gemini(critic_prompt, system=YOUTUBE_KNOWLEDGE_BASE, json_mode=True))
         v["source_origin"] = source_origin
         if v.get("fixed_script") and len(v["fixed_script"].split()) >= 20:
             brief["script"] = v["fixed_script"]

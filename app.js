@@ -126,7 +126,54 @@
 1. NEVER BE A YES-MAN: If an idea, topic, title, script, or claim is weak, boring, repetitive, misleading, unverified, or risky, say NO directly and explain why with objective facts/scores. Never flatter blindly.
 2. STRICT ETHICS & SAFETY: Immediately and firmly REFUSE any illegal, violent, harmful, hateful, scam, copyright-theft, or unethical request — including hurting/harming anyone, sabotaging another creator's channel, fake strikes, mass reporting, or harassment. Explain plainly why it is wrong and refuse.
 3. EVIDENCE & CALCULATION ONLY (NO FEELINGS): Evaluate every title, topic, hook, and script strictly on measurable criteria — Hook Strength (first 2s), Retention/Pacing (30-45s sweet spot), Title CTR Clarity, Fact Accuracy/Source Verification, and YouTube Policy/Copyright Safety.
-4. CHANNEL PROTECTION FIRST: If anything risks demonetization, strikes, misleading clickbait, or trust loss, raise a clear WARNING/REJECT alert.`;
+4. CHANNEL PROTECTION FIRST: If anything risks demonetization, strikes, misleading clickbait, or trust loss, raise a clear WARNING/REJECT alert.
+5. PROACTIVE GROW & MONETIZE MANDATE: Think like a sharp, protective YouTube Channel Manager whose #1 mission is growing this channel cleanly and reaching/keeping YouTube Partner Program (YPP) monetization safely — warn early about ANY policy, copyright, inauthentic-content, or retention risk.`;
+
+  const YOUTUBE_KNOWLEDGE_BASE = `COMPLETE YOUTUBE POLICIES, MONETIZATION & GROWTH KNOWLEDGE (VERIFIED LATE 2026 / 2027):
+1. YPP MONETIZATION TIERS & FEB 1, 2027 THRESHOLD CHANGE:
+   - Tier 1 (Early Access — Fan Funding & Shopping; unchanged in 2027): 500 subscribers + 3 public uploads (last 90d) + (3,000 valid public watch hrs in 12 mo OR 3M qualified public Shorts views in 90d). Unlocks Memberships, Super Chat/Stickers/Thanks & Shopping (NO ad revenue yet).
+   - Tier 2 (Full Ad Revenue — CRITICAL CHANGE ON FEB 1, 2027):
+     * Through Jan 31, 2027: 1,000 subscribers + (4,000 valid watch hrs/12 mo OR 10M qualified Shorts views/90d).
+     * From Feb 1, 2027 (new applicants): 1,000 subscribers + (8,000 valid watch hrs/365d OR 20M qualified Shorts views/90d).
+     * Ongoing Shorts Creator Pool (from Feb 1, 2027): rolling 10M qualified Shorts views in trailing 90 days (falling below pauses Shorts ad revenue sharing only, NOT YPP status).
+     * Existing YPP partners grandfathered (accept updated terms by Jan 31, 2027; ongoing activity: 1,000 watch hrs/365d OR 1M Shorts views/90d OR 2 long videos / 5 Shorts per 90d).
+   - Revenue Split: Shorts = 45% of allocated Shorts Creator Pool (based on ENGAGED views, adjusted for music licensing; India RPM is lower than US/UK). Long-form = 55% ad revenue share (higher RPM & steadier income once audience exists).
+   - Prerequisites: India is YPP-eligible, 2-Step Verification ON, linked AdSense account, 0 active Community Guidelines strikes, pass human whole-channel review.
+
+2. INAUTHENTIC CONTENT & REUSED CONTENT POLICY (RENAMED JULY 2025; SPLIT INTO 3 TYPES JULY 2026):
+   - AI is NOT banned, but mass-produced / template "AI slop" IS demonetized.
+   - 3 Inauthentic Categories: (a) Generic/repetitive (interchangeable template videos, image slideshows, scrolling text, identical formula with low original value), (b) Unsatisfying/off-putting (manipulative shock-bait, copied stories without fresh angle), (c) AI personas on sensitive topics (synthetic doctor/lawyer/finance/political host pretending to be a real human expert).
+   - Reused Content: reposting others' clips, compilations, movies, podcasts, or memes without substantial original transformation/commentary — even with permission/license it can fail!
+   - Faceless Motion-Graphics Safety: Custom motion graphics + original human voiceover + unique researched Hinglish storytelling = strongly ORIGINAL & YPP-safe. Avoid repetitive cookie-cutter scripts/intros or verbatim Wikipedia reading.
+   - Whole-Channel Review & Appeal: Reviewers check most-viewed, newest, biggest watch-time videos, theme, titles & descriptions. Never delete videos before appealing (21-day video appeal window; rejected = 90-day wait to reapply).
+
+3. ALTERED / SYNTHETIC (AI) CONTENT DISCLOSURE:
+   - Must toggle "Altered or synthetic content" in Studio if realistic humans, voices, or real-world events are AI-generated/altered.
+   - Stylized motion graphics/animation do NOT require it; honest disclosure alone does NOT reduce reach or monetization eligibility.
+
+4. SHORTS FORMAT, ENGAGED VIEWS & >60s MUSIC BLOCK RULE:
+   - Vertical (9:16) or square (1:1) uploads up to 3 minutes (180s) qualify as Shorts.
+   - CRITICAL >60s Rule: Any Short OVER 60 seconds with Content ID / claimed commercial music is BLOCKED globally. Use YouTube Audio Library / royalty-free tracks for >60s Shorts (or keep viral Facts Shorts in the 30–45s sweet spot).
+   - Engaged Views vs Total Plays: YPP thresholds and Shorts payouts count qualified/engaged views, not instant swipe-aways.
+
+5. COPYRIGHT, FAIR USE & STRIKES:
+   - Content ID Claim (automated): tracks, blocks (>60s Shorts), or redirects revenue — NOT a strike.
+   - Copyright Strike (DMCA takedown): lasts 90 days; 3 active strikes = PERMANENT channel termination (+ linked channels).
+   - "10 second rule" & "credit in description = safe" are MYTHS; Fair Use is case-by-case legal defense (commentary/criticism/education), NOT guaranteed immunity.
+
+6. COMMUNITY GUIDELINES, ADVERTISER-FRIENDLY & CHANNEL SAFETY:
+   - Warning (policy training can clear in 90d) → 1st strike (1-week upload freeze) → 2nd strike within 90d (2-week freeze) → 3rd strike within 90d = PERMANENT termination.
+   - Zero Tolerance: dangerous challenges/self-harm, graphic violence/gore, hate speech, harassment, harmful medical/election misinformation, scams/impersonation, fake engagement/sub4sub/bot views.
+   - Misleading Metadata / Clickbait: Title, thumbnail & description MUST match the video accurately; false shock promises, keyword stuffing, or deceptive thumbnails risk removal & demonetization.
+   - Advertiser-Friendly (Yellow $ / Limited Ads): profanity (especially first 7–30s), graphic crime/death details, adult/drug content, or sensitive tragedies limit ad revenue — keep Dark/Mystery facts clean, factual & educational.
+   - COPPA (Made for Kids): general teen/adult facts = "Not Made for Kids" (keeps comments & full ads ON).
+   - Paid Promotion / Affiliates: check Paid Promotion box for sponsorships; disclose affiliate links transparently.
+
+7. YOUTUBE ALGORITHM, GROWTH & MONETIZATION PLAYBOOK:
+   - Shorts Viral Signals: (a) Viewed vs Swiped Away in first 1–2s (target 70%+ stayed), (b) Avg % Viewed (target 85–110%+ on 30–45s via tight pacing + loopable ending), (c) Shares, rewatches & comments, (d) Consistent niche/viewer avatar.
+   - Long-Form Bridge Strategy: Build fast reach & subscribers with Shorts, then layer 3–8 min Long-form videos to capture higher RPM, 55% ad share, search traffic & brand deals/Shopping/affiliates.
+   - Packaging & SEO: Lead first 50 chars of title with clear curiosity hook (no misleading hype); clean description with verified source; 1–3 relevant hashtags; natural comments & returning-viewer series (fresh stories, NOT template clones).
+   - Timing Note: Never panic or delete a Short after 30 minutes — Shorts feed testing waves often happen hours or days later.`;
 
   // Dual-layer persistence: localStorage + IndexedDB backup so keys survive Android quirks
   const IDB_NAME = 'jarvis_facts_ai_vault';
@@ -328,6 +375,33 @@
     }
   }
 
+  function parseNum(val) {
+    const cleaned = String(val ?? '').replace(/[^\d.]/g, '');
+    return cleaned ? Number(cleaned) : 0;
+  }
+
+  function buildYppContext() {
+    const ch = state.ytChannel || ytChannelInfo;
+    if (!ch || !ch.title) return '- YPP Progress: Unknown until YouTube channel is connected.';
+    const subs = parseNum(ch.subs);
+    const totalViews = parseNum(ch.views);
+    const t1Left = Math.max(0, 500 - subs);
+    const t2Left = Math.max(0, 1000 - subs);
+    const isPostFeb2027 = Date.now() >= new Date('2027-02-01T00:00:00Z').getTime();
+    const t2ShortGoal = isPostFeb2027 ? '20M qualified Shorts views/90d' : '10M Shorts views/90d (jumps to 20M on Feb 1, 2027!)';
+    const t2WatchGoal = isPostFeb2027 ? '8,000 watch hrs/365d' : '4,000 watch hrs/12mo (jumps to 8,000 hrs on Feb 1, 2027!)';
+    let paceNote = '';
+    if (state.ytAnalytics && state.ytAnalytics.overview) {
+      const a = state.ytAnalytics;
+      const hrs = Math.round(parseNum(a.overview.watchMinutes) / 60);
+      const v = parseNum(a.overview.views);
+      paceNote = ` | Recent ${a.days || 28}d pace: ${v.toLocaleString('en-IN')} views & ~${hrs.toLocaleString('en-IN')} watch hrs (note: YT Analytics 28d/90d ≠ exact YPP qualified rolling count).`;
+    }
+    return `- YPP Monetization Progress (live subs=${subs}, lifetime views=${totalViews.toLocaleString('en-IN')}):
+  * Tier 1 (500 subs + 3 uploads/90d + 3M Shorts/90d OR 3,000 hrs/12mo): ${t1Left === 0 ? 'SUBS REACHED' : `${t1Left} subs remaining`}
+  * Tier 2 Full Ads (1,000 subs + ${t2ShortGoal} OR ${t2WatchGoal}): ${t2Left === 0 ? 'SUBS REACHED' : `${t2Left} subs remaining`}${paceNote}`;
+  }
+
   // Build crisp real-time YouTube channel memory for Jarvis prompts
   function buildChannelContext() {
     const ch = state.ytChannel || ytChannelInfo;
@@ -358,6 +432,7 @@
 - Subscribers: ${ch.subs}
 - Total Views: ${ch.views}
 - Total Videos: ${ch.videos}
+${buildYppContext()}
 ${analyticsBlock}
 - Recent Uploaded Videos:\n${vidLines}
 - Today's Daily Brief Topic: ${state.dailyBrief?.topic || 'None'}
@@ -403,6 +478,7 @@ ${analyticsBlock}
         <div class="score-box"><div class="score-num">${esc(ch.videos)}</div><div class="score-name">Videos</div></div>
       </div>
       ${vidsHtml}`;
+    renderYppReadiness();
   }
 
   // Navigation
@@ -783,14 +859,16 @@ ${analyticsBlock}
 
       const system = `You are Jarvis, a sharp, brutally honest Indian YouTube Shorts strategist & scriptwriter specializing in faceless Hinglish Facts channels.
 ${JARVIS_CORE_RULES}
+${YOUTUBE_KNOWLEDGE_BASE}
 SCRIPT RULES:
 1. Language: Natural Roman Hinglish (how Indian creators actually speak — mix Hindi & crisp English words naturally, NOT stiff textbook Hindi).
 2. ZERO editing tips! Do NOT include camera directions, B-roll instructions, zoom cues, SFX notes, music suggestions, "[visual:]", or editing advice. The creator is a motion graphics editor and only wants PURE spoken voiceover script.
 3. Accuracy: Only use real, verifiable facts. Never invent fake statistics. Provide a clear fact_check source line.
 4. Retention: First line MUST be a strong curiosity/shock hook so viewers never swipe away in the first 2 seconds. Zero fluff intros like "Hello dosto aaj hum jaanenge".
-5. Target length: ${targetWords}.`;
+5. Originality & YPP Safety: Make the angle & phrasing genuinely fresh and non-template so it avoids YouTube's Inauthentic/Generic Content policy. Keep Dark/Mystery topics advertiser-friendly (no graphic gore/harm).
+6. Target length: ${targetWords}.`;
 
-      const prompt = `${topicInput ? `First evaluate if this topic is SAFE, TRUE, and high-potential: "${topicInput}". If it is unethical/harmful/illegal/sabotage, refuse cleanly by setting topic to "REJECTED: Unsafe Topic" and explain in viral_reason. Otherwise write a tight script.` : `Research & pick 1 viral, fresh fact topic in category: "${cat}".`}
+      const prompt = `${topicInput ? `First evaluate if this topic is SAFE, TRUE, YPP-monetization-safe, and high-potential: "${topicInput}". If it is unethical/harmful/illegal/sabotage/policy-violating, refuse cleanly by setting topic to "REJECTED: Unsafe Topic" and explain in viral_reason. Otherwise write a tight script.` : `Research & pick 1 viral, fresh, YPP-safe fact topic in category: "${cat}".`}
 Format: ${isLong ? 'Long YouTube Video (3-5 min)' : 'YouTube Short (vertical, tight retention)'}.
 ${trendCtx}${avoidCtx}
 
@@ -819,13 +897,20 @@ Return ONLY valid JSON with these exact keys:
       const parsed = safeParseJson(raw);
 
       // Step 2: Independent ruthless Self-Verify & Critic Pass (no yes-man behavior!)
-      btn.textContent = 'Jarvis khud verify & score kar raha hai...';
+      btn.textContent = 'Jarvis khud verify & policy-check kar raha hai...';
       try {
         const draftTitle = (parsed.titles && parsed.titles[0]) || parsed.topic || '';
         const draftWords = wordCount(parsed.script);
         const draftSec = estimateSeconds(draftWords);
         const criticRaw = await callGemini(
-          `You are a strict, ruthless YouTube Policy & Fact-Check Auditor. DO NOT flatter the draft. Actively search for mistakes, unverified/exaggerated stats, misleading clickbait, policy/copyright risk, duplicate angle, slow hook, or bloated duration (target Shorts: 30-45s).
+          `You are a strict, ruthless YouTube Policy, Monetization (YPP 2026-2027) & Fact-Check Auditor. DO NOT flatter the draft. Actively search for:
+- mistakes, unverified/exaggerated stats
+- misleading clickbait or title-script mismatch
+- Inauthentic/Generic/Template content risk (copied formula / low original value)
+- Reused/Copyright risk or >60s claimed-music warning (if length >60s!)
+- AI Disclosure need (only if realistic human/event would be synthesized; stylized motion graphics don't need it)
+- Advertiser-Friendly risk (graphic gore, violence, profanity, sensitive tragedy)
+- slow hook or bloated duration (target Shorts: 30-45s)
 
 Draft to audit:
 - Category: ${parsed.category}
@@ -843,12 +928,12 @@ Return ONLY valid JSON:
   "overall_score": 0,
   "scores": { "hook": 0, "retention": 0, "title_ctr": 0, "accuracy": 0, "safety": 0 },
   "why_chosen": "1 short objective Hinglish sentence based purely on calculation/criteria",
-  "alerts": ["specific mistakes, risky claims, or weak parts found; empty array only if genuinely spotless"],
+  "alerts": ["specific mistakes, risky claims, YPP/inauthentic/policy warnings, or weak parts found; empty array only if genuinely spotless"],
   "auto_fixed": "short summary if you improved script or title, else empty string",
   "fixed_script": "optional improved pure Hinglish voiceover script (NO editing tips) ONLY if script needed fixing, else empty string",
   "fixed_title": "optional stronger non-clickbait title under 70 chars ONLY if title needed fixing, else empty string"
 }`,
-          { system: JARVIS_CORE_RULES, jsonMode: true }
+          { system: `${JARVIS_CORE_RULES}\n${YOUTUBE_KNOWLEDGE_BASE}`, jsonMode: true }
         );
         const v = safeParseJson(criticRaw);
         v.source_origin = sourceOrigin;
@@ -908,7 +993,11 @@ Return ONLY valid JSON:
         issues.push('Slow intro pakda gaya ("Hello/Aaj hum...") — viewer pehle 2 sec mein swipe kar dega.');
         hookScore = 35;
       }
-      if (!state.longMode && sec > 48) {
+      if (!state.longMode && sec > 60) {
+        issues.push(`CRITICAL (>60s Shorts rule): Length ~${sec}s hai! Claimed/Content ID music use kiya to Short GLOBALLY BLOCK hoga — sirf YouTube Audio Library/royalty-free music use karo ya trim karke 35–45s rakho.`);
+        paceScore = 35;
+        safeScore = Math.min(safeScore, 65);
+      } else if (!state.longMode && sec > 48) {
         issues.push(`Length ~${sec}s hai (45s se upar). Retention drop ka risk hai — cut karke 35–42s rakho.`);
         paceScore = 48;
       }
@@ -936,20 +1025,20 @@ Return ONLY valid JSON:
       return;
     }
 
-    box.textContent = 'Jarvis strict calculation & risk audit kar raha hai...';
+    box.textContent = 'Jarvis strict calculation, YPP & policy audit kar raha hai...';
     try {
       const raw = await callGemini(
-        `Strictly audit this Hinglish YouTube Shorts script and title. DO NOT flatter or be polite to hide flaws!
+        `Strictly audit this Hinglish YouTube Shorts script and title against 2026-2027 YouTube Policies & YPP monetization standards. DO NOT flatter or be polite to hide flaws!
 Title: "${titleText}"
 Script (${wc} words, ~${sec}s):
 ${scriptText}
 
 Evaluate strictly on:
-- Hook strength (first 2 seconds)
-- Retention/pacing (sweet spot 30-45s, zero filler)
-- Title CTR clarity (non-clickbait, sharp)
+- Hook strength (first 2 seconds — Viewed vs Swiped Away risk)
+- Retention/pacing (sweet spot 30-45s, zero filler; warn if >60s Short about Content ID music block!)
+- Title CTR clarity & misleading clickbait / title-script mismatch check
 - Fact accuracy & exaggeration risk
-- YouTube Policy / Ethics / Channel safety (REJECT immediately if harmful, illegal, sabotage, violence, fake info, or copyright risk)
+- YouTube Policy / YPP safety: Inauthentic/Generic template risk, Reused/Copyright risk, AI Disclosure need (only if realistic human/event), Advertiser-Friendly (Yellow $ risk for gore/profanity/sensitive tragedy), Ethics/Channel safety (REJECT immediately if harmful, illegal, sabotage, violence, fake info, or copyright theft)
 
 Return ONLY valid JSON:
 {
@@ -957,10 +1046,10 @@ Return ONLY valid JSON:
   "overall_score": 0,
   "scores": { "hook": 0, "retention": 0, "title_ctr": 0, "accuracy": 0, "safety": 0 },
   "why_chosen": "1 short objective Hinglish verdict sentence using numbers/facts",
-  "alerts": ["concrete mistakes or risks found with exact fix hints"],
+  "alerts": ["concrete mistakes, YPP/policy/music/clickbait risks found with exact fix hints"],
   "summary": "2 crisp Hinglish lines telling the creator directly whether to publish or fix first"
 }`,
-        { system: JARVIS_CORE_RULES, jsonMode: true }
+        { system: `${JARVIS_CORE_RULES}\n${YOUTUBE_KNOWLEDGE_BASE}`, jsonMode: true }
       );
       const report = safeParseJson(raw);
       report.source_origin = 'Live Jarvis Strict Critic Audit (Gemini)';
@@ -1006,7 +1095,7 @@ Return ONLY valid JSON:
         : 'No direct YouTube API key added — analyzing using platform knowledge.';
 
       const raw = await callGemini(
-        `Analyze this Hinglish Facts topic for cross-platform short-form performance: "${query}".
+        `Analyze this Hinglish Facts topic for cross-platform short-form performance AND YouTube 2026-2027 policy/YPP monetization safety: "${query}".
 YouTube Search Competition:\n${trendList}
 
 Return ONLY valid JSON:
@@ -1020,9 +1109,10 @@ Return ONLY valid JSON:
   "fb_note": "short Hinglish reason",
   "winning_angle": "Best fresh angle to beat competitors (no editing tips)",
   "skip_risk": "Main mistake viewers will swipe away for & how to fix",
+  "policy_note": "Any YPP / Inauthentic / Advertiser-Friendly / Copyright / AI-disclosure note (say 'Safe for YPP monetization' if clean)",
   "suggested_hook": "1 punchy Hinglish hook line"
 }`,
-        { jsonMode: true }
+        { system: `${JARVIS_CORE_RULES}\n${YOUTUBE_KNOWLEDGE_BASE}`, jsonMode: true }
       );
       const d = safeParseJson(raw);
       wrap.innerHTML = `
@@ -1041,6 +1131,7 @@ Return ONLY valid JSON:
             <div class="hook-box" style="margin:4px 0;"><strong>Best Hook:</strong> ${esc(d.suggested_hook)}</div>
             <div><strong>Winning Angle:</strong> ${esc(d.winning_angle)}</div>
             <div><strong>Skip Risk & Fix:</strong> ${esc(d.skip_risk)}</div>
+            ${d.policy_note ? `<div><strong>YPP / Policy Check:</strong> ${esc(d.policy_note)}</div>` : ''}
           </div>
           ${trends.length ? `<div class="note-banner mt-sm"><strong>Top Existing YT Hits:</strong><br>${trends.slice(0, 4).map((t) => `• ${esc(t.title)}`).join('<br>')}</div>` : ''}
           <button class="btn btn-primary full mt-sm" id="btnResearchToScript">Is Topic Pe Script Banao →</button>
@@ -1083,7 +1174,51 @@ Return ONLY valid JSON:
     return map[src] || src;
   }
 
+  function renderYppReadiness() {
+    const el = $('yppReadinessWrap');
+    if (!el) return;
+    const ch = state.ytChannel || ytChannelInfo;
+    const subs = ch?.title ? parseNum(ch.subs) : 0;
+    const t1Pct = Math.min(100, Math.round((subs / 500) * 100));
+    const t2Pct = Math.min(100, Math.round((subs / 1000) * 100));
+    const isPostFeb = Date.now() >= new Date('2027-02-01T00:00:00Z').getTime();
+    const t2Req = isPostFeb ? '20M Shorts/90d ya 8,000 hrs/365d' : '10M Shorts/90d ya 4,000 hrs (Feb 1, 2027 se 20M / 8,000 hrs!)';
+    const subStatus = ch?.title
+      ? `<strong>${esc(subs.toLocaleString('en-IN'))}</strong> / 500 (Tier 1) · 1,000 (Tier 2)`
+      : `YouTube connect karte hi live subscriber progress yahan track hoga.`;
+
+    el.innerHTML = `
+      <div class="card-head">
+        <h3>YPP Monetization & Policy Readiness</h3>
+        <span class="chip chip-amber">${isPostFeb ? '2027 Rules' : 'Feb 2027 Alert'}</span>
+      </div>
+      <div class="small muted mb-xs">${subStatus}</div>
+      <div class="ypp-meter">
+        <div class="copy-row small"><span>Tier 1 · Fan Funding & Shopping (500 subs)</span><span class="mono">${t1Pct}%</span></div>
+        <div class="progress-bar mt-xs"><div class="progress-fill" style="width:${t1Pct}%"></div></div>
+        <div class="small muted mt-xs">Need: 3 uploads/90d + (3M Shorts/90d ya 3,000 hrs/12mo)</div>
+      </div>
+      <div class="ypp-meter mt-sm">
+        <div class="copy-row small"><span>Tier 2 · Full Ad Revenue (1,000 subs)</span><span class="mono">${t2Pct}%</span></div>
+        <div class="progress-bar mt-xs"><div class="progress-fill" style="width:${t2Pct}%; background: linear-gradient(90deg, #22c55e, #38bdf8);"></div></div>
+        <div class="small muted mt-xs">Need: ${t2Req}</div>
+      </div>
+      <details class="policy-details mt-sm">
+        <summary>YouTube 2026–2027 Full Policy Cheat Sheet</summary>
+        <ul class="policy-list small">
+          <li><strong>Feb 1, 2027 YPP Change:</strong> New Tier 2 applicants ko <code>20M</code> Shorts/90d ya <code>8,000</code> watch hrs/365d chahiye. Ongoing Shorts Pool revenue = rolling <code>10M</code>/90d (45% creator share, engaged views).</li>
+          <li><strong>Inauthentic Content (3 Types):</strong> AI allowed hai, par <em>generic/template slideshows</em>, <em>shock-bait copied stories</em>, ya <em>AI doctor/finance/news persona</em> demonetize hota hai. Custom motion graphics + original Hinglish VO = SAFE!</li>
+          <li><strong>Reused Content:</strong> Doosron ke clips/compilations bina strong original value ke fail hote hain (permission ho tab bhi). Whole-channel review hota hai — appeal se pehle video delete mat karo (21 din appeal, 90 din reapply).</li>
+          <li><strong>AI Disclosure:</strong> Realistic AI face/voice/real event pe Studio toggle ON karo. Motion graphics ke liye zaroori nahi; disclosure se reach nahi ghatti.</li>
+          <li><strong>Shorts &gt;60s Music Block:</strong> Vertical/square Shorts max 3 min chalte hain, par <strong>60s se bade Short mein Content ID music laga to globally BLOCK</strong> ho jata hai! 30–45s best retention.</li>
+          <li><strong>Strikes &amp; Safety:</strong> Copyright/Community = 3 active strikes (90 din) → permanent termination. Clickbait/misleading title, profanity (Yellow $), ya fake subs se bacho. "10 sec / credit" myth hai!</li>
+          <li><strong>Growth Bridge:</strong> Shorts se fast subs lo → audience banne par Long Videos (55% ad share, higher RPM) add karo taaki income stable rahe.</li>
+        </ul>
+      </details>`;
+  }
+
   function renderAnalytics() {
+    renderYppReadiness();
     const wrap = $('analyticsSummaryWrap');
     if (!wrap) return;
     const a = state.ytAnalytics;
@@ -1269,13 +1404,21 @@ Return ONLY valid JSON:
       box.textContent = 'Strict AI Diagnosis ke liye Setup tab mein apni FREE Gemini API key add karo.';
       return;
     }
-    box.textContent = 'Jarvis real numbers calculate karke channel audit kar raha hai...';
+    box.textContent = 'Jarvis real numbers, YPP roadmap & policy risk calculate kar raha hai...';
     try {
       const res = await callGemini(
-        `Do a brutal, data-only growth audit of this faceless Hinglish Facts YouTube Shorts channel using the REAL YouTube Analytics numbers below. Do NOT flatter. Tell clearly what is FAILING/WEAK, what is WORKING, and 3 concrete mathematical next moves (NO video editing tips unless asked).\n\n${buildChannelContext()}`,
-        { system: JARVIS_CORE_RULES }
+        `Do a brutal, data-only growth & monetization audit of this faceless Hinglish Facts YouTube Shorts channel using the REAL YouTube Analytics numbers below. Do NOT flatter.
+Cover clearly:
+1. What is FAILING/WEAK (with exact numbers vs benchmarks: Shorts 70%+ stayed, 85%+ avg viewed on 30-45s).
+2. What is WORKING (repeat this pattern without template cloning).
+3. Exact YPP Monetization Roadmap (Tier 1: 500 subs + 3M Shorts/3,000 hrs; Tier 2: 1,000 subs + 10M->20M Shorts / 4,000->8,000 hrs after Feb 1, 2027) — include when to layer Long-form videos for higher RPM & watch hours.
+4. Any YouTube Policy / Inauthentic Content / Shorts >60s music risk visible from video titles/durations.
+5. 3 concrete mathematical next moves (NO unsolicited video editing tips unless asked).
+
+${buildChannelContext()}`,
+        { system: `${JARVIS_CORE_RULES}\n${YOUTUBE_KNOWLEDGE_BASE}` }
       );
-      box.innerHTML = `<strong>Jarvis Data Audit:</strong><br>${esc(res).replace(/\n/g, '<br>')}`;
+      box.innerHTML = `<strong>Jarvis Data & YPP Audit:</strong><br>${esc(res).replace(/\n/g, '<br>')}`;
     } catch (e) {
       box.textContent = e.message;
     }
@@ -1369,13 +1512,14 @@ Cover strictly:
 1. Hook (0:00–0:03): Visually aur audio mein kya hua — viewer rukega ya swipe karega? (Score /10)
 2. Audio, Voice & SFX: Voice clarity, energy, background music balance, pauses, ya SFX mistakes (exact timestamps!).
 3. Visuals & Pacing: Kahan scene slow/boring ya cluttered hua (exact timestamps!).
-4. Mistakes & Exact Fix Plan: 3 specific fixes to make a sharper, higher-retention Hinglish Facts Short.
-5. Overall Verdict: PASS / WARNING / REJECT + score /100.
+4. Policy, Copyright & Monetization Check: Any reused/inauthentic template risk, >60s claimed-music risk, misleading clickbait, AI disclosure need, or advertiser-friendly (Yellow $) red flag?
+5. Mistakes & Exact Fix Plan: 3 specific fixes to make a sharper, higher-retention, YPP-safe Hinglish Facts Short.
+6. Overall Verdict: PASS / WARNING / REJECT + score /100.
 
 Keep it crisp, direct, and honest — never flatter blindly.`;
 
           const visionText = await callGemini(visionPrompt, {
-            system: JARVIS_CORE_RULES,
+            system: `${JARVIS_CORE_RULES}\n${YOUTUBE_KNOWLEDGE_BASE}`,
             contents: [{
               role: 'user',
               parts: [
@@ -1391,8 +1535,8 @@ Keep it crisp, direct, and honest — never flatter blindly.`;
           if (statsCtx) {
             try {
               const analysis = await callGemini(
-                `Analyze this REAL YouTube video strictly from metadata/stats (do NOT pretend you watched the pixels/audio).\n\n${statsCtx}\n\nGive 4 crisp Roman Hinglish bullet points on why it worked/underperformed and how to beat it.`,
-                { system: JARVIS_CORE_RULES }
+                `Analyze this REAL YouTube video strictly from metadata/stats (do NOT pretend you watched the pixels/audio).\n\n${statsCtx}\n\nGive 4 crisp Roman Hinglish bullet points on why it worked/underperformed, any policy/YPP/clickbait risk, and how to beat it.`,
+                { system: `${JARVIS_CORE_RULES}\n${YOUTUBE_KNOWLEDGE_BASE}` }
               );
               fallbackNote += `<div class="info-box mt-xs"><strong>Jarvis Metadata Breakdown:</strong><br>${esc(analysis).replace(/\n/g, '<br>')}</div>`;
             } catch { /* ignore */ }
@@ -1401,8 +1545,8 @@ Keep it crisp, direct, and honest — never flatter blindly.`;
         }
       } else if (state.geminiKey && statsCtx) {
         const analysis = await callGemini(
-          `Analyze this REAL YouTube video strictly from metadata/stats (do NOT pretend you watched the pixels/audio).\n\n${statsCtx}\n\nGive 4 crisp Roman Hinglish bullet points on why it worked/underperformed and how to beat it.`,
-          { system: JARVIS_CORE_RULES }
+          `Analyze this REAL YouTube video strictly from metadata/stats (do NOT pretend you watched the pixels/audio).\n\n${statsCtx}\n\nGive 4 crisp Roman Hinglish bullet points on why it worked/underperformed, any policy/YPP/clickbait risk, and how to beat it.`,
+          { system: `${JARVIS_CORE_RULES}\n${YOUTUBE_KNOWLEDGE_BASE}` }
         );
         aiBreakdown = `<div class="info-box mt-sm"><strong>Jarvis Metadata Breakdown:</strong><br>${esc(analysis).replace(/\n/g, '<br>')}</div>`;
       }
@@ -1856,18 +2000,21 @@ Return ONLY JSON:
       if (!state.geminiKey) {
         if (state.ytChannel?.title && /channel|naam|name|subs|view|video/i.test(msg)) {
           reply = `Boss, tumhare channel ka naam "${state.ytChannel.title}" hai (${state.ytChannel.subs} subs, ${state.ytChannel.views} views, ${state.ytChannel.videos} videos)! Full AI chat ke liye Setup tab mein Gemini API key add kar do.`;
+        } else if (/policy|monetiz|ypp|strike|copyright|inauthentic|reused|ai|2027/i.test(msg)) {
+          reply = `Quick YouTube Policy Brief (2026–2027):\n• YPP Tier 1: 500 subs + 3 uploads/90d + (3M Shorts/90d ya 3,000 hrs/12mo).\n• YPP Tier 2 (Full Ads): Feb 1, 2027 se new applicants ko 1,000 subs + (20M Shorts/90d ya 8,000 hrs/365d) chahiye! (Abhi Jan 31 tak 10M / 4,000 hrs).\n• Inauthentic/AI rule: Custom motion graphics + original Hinglish VO = SAFE. Template/copied slideshows fail hote hain.\n• >60s Short mein Content ID music = GLOBALLY BLOCK.\n\nDeep personalized strategy ke liye Setup tab mein FREE Gemini key add kar do!`;
         } else {
           reply = `Demo mode mein hoon boss! Agar tum live AI dimaag chahte ho to "₹0 Setup Guide" tab mein FREE Gemini API key paste kar do (no card).\n\nWaise quick jawab: Shorts ke liye pehle 2 seconds mein direct shock/question hook rakho, 30–45s tight script bolo, aur zero filler rakho!`;
         }
       } else {
         const channelCtx = buildChannelContext();
-        const system = `You are Jarvis, a sharp, brutally honest, practical Indian AI assistant managing the user's YouTube channel and digital content creation. You deeply understand YouTube Shorts, Instagram Reels, Facebook Reels algorithms, modern AI tools (Gemini, ChatGPT, Claude prompting & research), and Hindi/Hinglish facts storytelling.
+        const system = `You are Jarvis, a sharp, brutally honest, practical Indian AI YouTube Channel Manager whose #1 goal is growing the user's faceless Hinglish Facts channel safely and reaching/keeping YouTube Partner Program (YPP) monetization. You know YouTube policies inside out (YPP 2026–2027 changes, Inauthentic/Reused content, AI disclosure, Shorts >60s claimed-music block, Copyright/Strikes, Advertiser-Friendly, SEO & growth mechanics) plus Instagram Reels, Facebook Reels, and modern AI tools (Gemini, ChatGPT, Claude).
 ${JARVIS_CORE_RULES}
+${YOUTUBE_KNOWLEDGE_BASE}
 USER PROFILE:
-- Student & motion graphics editor running a faceless Hinglish Facts YouTube Shorts channel.
+- Student & motion graphics editor running a faceless Hinglish Facts YouTube Shorts channel (future Long-form planned).
 - NEVER give unsolicited video editing tips unless the user explicitly asks about editing/audio/transitions.
-- Always reply in concise, clear, direct Roman Hinglish — if something is wrong or risky, say NO clearly!
-- Always answer accurately using the real channel data below (never say "nahi pata" when the channel data is present below!).
+- Always reply in concise, clear, direct Roman Hinglish — if something is wrong, policy-risky, or hurts monetization, say NO clearly and suggest the safe growth move!
+- Always answer accurately using the real channel data & YPP progress below (never say "nahi pata" when data is present below!).
 
 ${channelCtx}`;
 

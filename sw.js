@@ -1,11 +1,11 @@
-const CACHE_NAME = 'jarvis-facts-ai-v11';
+const CACHE_NAME = 'jarvis-facts-ai-v12';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
-  './styles.css?v=11',
+  './styles.css?v=12',
   './app.js',
-  './app.js?v=11',
+  './app.js?v=12',
   './manifest.json',
   './icons/icon.svg',
   './data/daily_brief.json',
