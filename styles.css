@@ -603,3 +603,31 @@ input:checked + .switch-ui::after { transform: translateX(21px); }
   box-shadow: var(--shadow); max-width: 90%; text-align: center;
 }
 body.light .toast { background: #0f172a; color: #fff; }
+
+/* Strict Self-Verify Scorecard & Safety Alerts */
+.verify-box {
+  border-radius: 13px;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 13px;
+}
+.verify-box.verify-pass { border-color: rgba(34, 197, 94, 0.42); background: var(--green-soft); }
+.verify-box.verify-warning { border-color: rgba(251, 191, 36, 0.48); background: var(--amber-soft); }
+.verify-box.verify-reject { border-color: rgba(255, 77, 87, 0.55); background: var(--coral-soft); }
+.verify-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 8px; font-family: var(--font-display); font-weight: 800; font-size: 13.5px;
+}
+.verify-scores {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 8px 0;
+}
+.v-metric {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 9px; padding: 6px 2px; text-align: center;
+}
+.v-num { font-family: var(--font-mono); font-size: 14px; font-weight: 700; display: block; line-height: 1.1; }
+.v-lbl { font-size: 9.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+.verify-alerts { margin: 7px 0 0; padding-left: 16px; font-size: 12.5px; }
+.verify-alerts li { margin-bottom: 4px; }
+

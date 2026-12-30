@@ -191,6 +191,37 @@ Return ONLY valid JSON:
 
     raw = call_gemini(prompt, system=system, json_mode=True)
     brief = parse_json_loose(raw)
+
+    source_origin = f"YouTube Live Trends ({len(trends)} videos) + Gemini" if trends else "Gemini AI Knowledge"
+    try:
+        critic_prompt = f"""You are a ruthless YouTube Fact-Check & Policy Auditor. Never flatter blindly. Catch weak hooks, bloated length (target 30-45s), misleading clickbait, unverified claims, or policy risk.
+
+Topic: {brief.get('topic', '')}
+Title: {(brief.get('titles') or [''])[0]}
+Fact Source: {brief.get('fact_check', '')}
+Script:
+{brief.get('script', '')}
+
+Return ONLY valid JSON:
+{{"verdict":"PASS|WARNING|REJECT","overall_score":0,"scores":{{"hook":0,"retention":0,"title_ctr":0,"accuracy":0,"safety":0}},"why_chosen":"short objective Hinglish line","alerts":["specific mistakes if any"],"auto_fixed":"","fixed_script":"","fixed_title":""}}"""
+        v = parse_json_loose(call_gemini(critic_prompt, json_mode=True))
+        v["source_origin"] = source_origin
+        if v.get("fixed_script") and len(v["fixed_script"].split()) >= 20:
+            brief["script"] = v["fixed_script"]
+        if v.get("fixed_title") and len(v["fixed_title"]) >= 10:
+            brief["titles"] = [v["fixed_title"]] + list(brief.get("titles", []))[1:]
+        brief["verification"] = v
+    except Exception as exc:
+        print(f"[warn] self-verify skipped: {exc}")
+        brief["verification"] = {
+            "verdict": "WARNING",
+            "overall_score": 0,
+            "scores": {"hook": "-", "retention": "-", "title_ctr": "-", "accuracy": "-", "safety": "-"},
+            "why_chosen": "Auto-verify skipped due to transient API error.",
+            "alerts": ["Run Mistake Check in app before publishing."],
+            "source_origin": source_origin,
+        }
+
     words = len(brief.get("script", "").split())
     brief["word_count"] = words
     brief["estimated_seconds"] = max(1, round(words / 2.55))
@@ -199,7 +230,7 @@ Return ONLY valid JSON:
 
     BRIEF_PATH.parent.mkdir(parents=True, exist_ok=True)
     BRIEF_PATH.write_text(json.dumps(brief, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"[ok] daily brief saved: {brief.get('topic')} ({brief['estimated_seconds']}s)")
+    print(f"[ok] daily brief saved: {brief.get('topic')} ({brief['estimated_seconds']}s, verdict={brief['verification'].get('verdict')})")
 
 
 def run_auto_comments() -> None:

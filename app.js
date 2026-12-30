@@ -120,6 +120,11 @@
 
   const FALLBACK_GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
   const DEPRECATED_MODELS = new Set(['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']);
+  const JARVIS_CORE_RULES = `NON-NEGOTIABLE DECISION, HONESTY & SAFETY RULES:
+1. NEVER BE A YES-MAN: If an idea, topic, title, script, or claim is weak, boring, repetitive, misleading, unverified, or risky, say NO directly and explain why with objective facts/scores. Never flatter blindly.
+2. STRICT ETHICS & SAFETY: Immediately and firmly REFUSE any illegal, violent, harmful, hateful, scam, copyright-theft, or unethical request — including hurting/harming anyone, sabotaging another creator's channel, fake strikes, mass reporting, or harassment. Explain plainly why it is wrong and refuse.
+3. EVIDENCE & CALCULATION ONLY (NO FEELINGS): Evaluate every title, topic, hook, and script strictly on measurable criteria — Hook Strength (first 2s), Retention/Pacing (30-45s sweet spot), Title CTR Clarity, Fact Accuracy/Source Verification, and YouTube Policy/Copyright Safety.
+4. CHANNEL PROTECTION FIRST: If anything risks demonetization, strikes, misleading clickbait, or trust loss, raise a clear WARNING/REJECT alert.`;
 
   // Dual-layer persistence: localStorage + IndexedDB backup so keys survive Android quirks
   const IDB_NAME = 'jarvis_facts_ai_vault';
@@ -587,6 +592,50 @@
     $('outThumbText').textContent = s.thumbnail_text || '';
     $('outTags').textContent = s.tags || '';
     $('auditResultBox').classList.add('hidden');
+    renderVerifyReport(s.verification || null);
+  }
+
+  function renderVerifyReport(v) {
+    const box = $('verifyReportBox');
+    if (!box) return;
+    if (!v || typeof v !== 'object') {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    const verdict = String(v.verdict || 'WARNING').toUpperCase();
+    const cls = verdict === 'PASS' ? 'verify-pass' : verdict === 'REJECT' ? 'verify-reject' : 'verify-warning';
+    const badgeCls = verdict === 'PASS' ? 'chip-green' : verdict === 'REJECT' ? 'chip-rose' : 'chip-amber';
+    const sc = v.scores || {};
+    const overall = Number(v.overall_score ?? Math.round(
+      ((Number(sc.hook) || 0) + (Number(sc.retention) || 0) + (Number(sc.title_ctr) || 0) + (Number(sc.accuracy) || 0) + (Number(sc.safety) || 0)) / 5
+    ));
+    const alerts = Array.isArray(v.alerts) ? v.alerts.filter(Boolean) : [];
+    const autoFixed = v.auto_fixed ? `<div class="small mt-xs"><strong>Auto-Fixed:</strong> ${esc(v.auto_fixed)}</div>` : '';
+    const origin = v.source_origin ? `<div class="small muted mt-xs"><strong>Data Source:</strong> ${esc(v.source_origin)}</div>` : '';
+    const why = v.why_chosen ? `<div class="small mt-xs"><strong>Calculation:</strong> ${esc(v.why_chosen)}</div>` : '';
+    const alertsHtml = alerts.length
+      ? `<ul class="verify-alerts">${alerts.map((a) => `<li>⚠️ ${esc(a)}</li>`).join('')}</ul>`
+      : `<div class="small mt-xs" style="color:var(--green);">✅ Koi risk ya major mistake nahi mila.</div>`;
+
+    box.className = `verify-box mt-sm ${cls}`;
+    box.innerHTML = `
+      <div class="verify-head">
+        <span>Self-Verify Audit</span>
+        <span class="chip ${badgeCls}">${esc(verdict)} · ${overall}/100</span>
+      </div>
+      <div class="verify-scores">
+        <div class="v-metric"><span class="v-num">${esc(sc.hook ?? '-')}</span><span class="v-lbl">Hook</span></div>
+        <div class="v-metric"><span class="v-num">${esc(sc.retention ?? '-')}</span><span class="v-lbl">Pace</span></div>
+        <div class="v-metric"><span class="v-num">${esc(sc.title_ctr ?? '-')}</span><span class="v-lbl">CTR</span></div>
+        <div class="v-metric"><span class="v-num">${esc(sc.accuracy ?? '-')}</span><span class="v-lbl">Fact</span></div>
+        <div class="v-metric"><span class="v-num">${esc(sc.safety ?? '-')}</span><span class="v-lbl">Safe</span></div>
+      </div>
+      ${why}
+      ${alertsHtml}
+      ${autoFixed}
+      ${origin}
+    `;
   }
 
   function renderComments() {
@@ -706,6 +755,9 @@
       }
 
       const trends = await searchYouTubeTrends(topicInput || `${cat} facts hindi shorts`);
+      const sourceOrigin = trends.length
+        ? `YouTube Live Trends (${trends.length} top videos analyzed) + Gemini`
+        : 'Gemini AI Knowledge (YouTube OAuth reconnect karo live trend search ke liye)';
       const trendCtx = trends.length
         ? `Recent trending YouTube Hindi facts titles for inspiration (don't copy, find a fresher angle):\n${trends.map((t) => `- ${t.title} (${t.channel})`).join('\n')}`
         : 'Pick a high-curiosity, genuinely true, surprising fact popular with Indian youth.';
@@ -714,15 +766,16 @@
         ? `\nChannel "${state.ytChannel?.title || ''}" has ALREADY uploaded these videos (do NOT repeat them):\n${existingTitles.map((t) => `- ${t}`).join('\n')}`
         : '';
 
-      const system = `You are Jarvis, a friendly, sharp Indian YouTube Shorts strategist & scriptwriter specializing in faceless Hinglish Facts channels.
-CRITICAL RULES:
+      const system = `You are Jarvis, a sharp, brutally honest Indian YouTube Shorts strategist & scriptwriter specializing in faceless Hinglish Facts channels.
+${JARVIS_CORE_RULES}
+SCRIPT RULES:
 1. Language: Natural Roman Hinglish (how Indian creators actually speak — mix Hindi & crisp English words naturally, NOT stiff textbook Hindi).
 2. ZERO editing tips! Do NOT include camera directions, B-roll instructions, zoom cues, SFX notes, music suggestions, "[visual:]", or editing advice. The creator is a motion graphics editor and only wants PURE spoken voiceover script.
 3. Accuracy: Only use real, verifiable facts. Never invent fake statistics. Provide a clear fact_check source line.
 4. Retention: First line MUST be a strong curiosity/shock hook so viewers never swipe away in the first 2 seconds. Zero fluff intros like "Hello dosto aaj hum jaanenge".
 5. Target length: ${targetWords}.`;
 
-      const prompt = `${topicInput ? `Write a script about this exact topic: "${topicInput}".` : `Research & pick 1 viral, fresh fact topic in category: "${cat}".`}
+      const prompt = `${topicInput ? `First evaluate if this topic is SAFE, TRUE, and high-potential: "${topicInput}". If it is unethical/harmful/illegal/sabotage, refuse cleanly by setting topic to "REJECTED: Unsafe Topic" and explain in viral_reason. Otherwise write a tight script.` : `Research & pick 1 viral, fresh fact topic in category: "${cat}".`}
 Format: ${isLong ? 'Long YouTube Video (3-5 min)' : 'YouTube Short (vertical, tight retention)'}.
 ${trendCtx}${avoidCtx}
 
@@ -730,7 +783,7 @@ Return ONLY valid JSON with these exact keys:
 {
   "category": "string",
   "topic": "string",
-  "viral_reason": "string (1 short Hinglish line)",
+  "viral_reason": "string (1 short objective Hinglish line)",
   "format": "${isLong ? 'long' : 'short'}",
   "hooks": ["3 alternative opening hook lines in Hinglish"],
   "script": "PURE spoken Hinglish voiceover script with paragraph breaks for easy phone reading. NO brackets, NO visual cues, NO editing tips.",
@@ -749,6 +802,59 @@ Return ONLY valid JSON with these exact keys:
 
       const raw = await callGemini(prompt, { system, jsonMode: true });
       const parsed = safeParseJson(raw);
+
+      // Step 2: Independent ruthless Self-Verify & Critic Pass (no yes-man behavior!)
+      btn.textContent = 'Jarvis khud verify & score kar raha hai...';
+      try {
+        const draftTitle = (parsed.titles && parsed.titles[0]) || parsed.topic || '';
+        const draftWords = wordCount(parsed.script);
+        const draftSec = estimateSeconds(draftWords);
+        const criticRaw = await callGemini(
+          `You are a strict, ruthless YouTube Policy & Fact-Check Auditor. DO NOT flatter the draft. Actively search for mistakes, unverified/exaggerated stats, misleading clickbait, policy/copyright risk, duplicate angle, slow hook, or bloated duration (target Shorts: 30-45s).
+
+Draft to audit:
+- Category: ${parsed.category}
+- Topic: ${parsed.topic}
+- Best Title: ${draftTitle}
+- Description: ${parsed.description}
+- Tags: ${parsed.tags}
+- Fact Source Claim: ${parsed.fact_check}
+- Script (${draftWords} words, ~${draftSec}s):
+${parsed.script}
+
+Return ONLY valid JSON:
+{
+  "verdict": "PASS | WARNING | REJECT",
+  "overall_score": 0,
+  "scores": { "hook": 0, "retention": 0, "title_ctr": 0, "accuracy": 0, "safety": 0 },
+  "why_chosen": "1 short objective Hinglish sentence based purely on calculation/criteria",
+  "alerts": ["specific mistakes, risky claims, or weak parts found; empty array only if genuinely spotless"],
+  "auto_fixed": "short summary if you improved script or title, else empty string",
+  "fixed_script": "optional improved pure Hinglish voiceover script (NO editing tips) ONLY if script needed fixing, else empty string",
+  "fixed_title": "optional stronger non-clickbait title under 70 chars ONLY if title needed fixing, else empty string"
+}`,
+          { system: JARVIS_CORE_RULES, jsonMode: true }
+        );
+        const v = safeParseJson(criticRaw);
+        v.source_origin = sourceOrigin;
+        if (v.fixed_script && wordCount(v.fixed_script) >= 20) {
+          parsed.script = v.fixed_script;
+        }
+        if (v.fixed_title && v.fixed_title.length >= 10) {
+          parsed.titles = [v.fixed_title, ...(parsed.titles || []).slice(1)];
+        }
+        parsed.verification = v;
+      } catch {
+        parsed.verification = {
+          verdict: 'WARNING',
+          overall_score: 0,
+          scores: { hook: '-', retention: '-', title_ctr: '-', accuracy: '-', safety: '-' },
+          why_chosen: 'Step-2 self-verify temporary busy tha — upload se pehle Mistake Check zaroor chalao.',
+          alerts: ['Auto-verify pass complete nahi hua; manual fact-check aur Mistake Check button run karo.'],
+          source_origin: sourceOrigin
+        };
+      }
+
       parsed.generated_at = new Date().toISOString();
       parsed.estimated_seconds = estimateSeconds(wordCount(parsed.script));
       parsed.word_count = wordCount(parsed.script);
@@ -759,7 +865,8 @@ Return ONLY valid JSON with these exact keys:
         renderBrief();
       }
       saveState();
-      toast('Nayi Hinglish script ready hai! 🔥');
+      const vBadge = parsed.verification?.verdict || 'WARNING';
+      toast(vBadge === 'REJECT' ? '⚠️ ALERT: Topic/script mein bada risk pakda gaya!' : vBadge === 'WARNING' ? '⚠️ Script ready — Self-Verify alerts check karo!' : '✅ Verified Hinglish script ready hai!');
     } catch (err) {
       toast(err.message || 'Script generate karne mein error aaya.');
     } finally {
@@ -768,9 +875,10 @@ Return ONLY valid JSON with these exact keys:
     }
   }
 
-  // Script Mistake Checker
+  // Strict Objective Script & Safety Auditor (No Yes-Man!)
   async function auditCurrentScript() {
     const scriptText = $('outScriptText').value.trim();
+    const titleText = $('outTitle').textContent.trim();
     const box = $('auditResultBox');
     if (!scriptText) return toast('Pehle script likho ya generate karo.');
 
@@ -780,29 +888,73 @@ Return ONLY valid JSON with these exact keys:
 
     if (!state.geminiKey) {
       const issues = [];
+      let hookScore = 80, paceScore = 85, ctrScore = 75, accScore = 70, safeScore = 90;
       if (/^(hello|hi|namaste|dosto|aaj hum)/i.test(scriptText)) {
-        issues.push('Slow intro pakda gaya ("Hello/Aaj hum...") — viewer pehle 2 sec mein swipe kar dega! Seedha shock/question hook se start karo.');
+        issues.push('Slow intro pakda gaya ("Hello/Aaj hum...") — viewer pehle 2 sec mein swipe kar dega.');
+        hookScore = 35;
       }
       if (!state.longMode && sec > 48) {
-        issues.push(`Length ~${sec}s hai (45s se upar). Be-matlab lines cut karke 35–42s rakho taaki skip na ho.`);
+        issues.push(`Length ~${sec}s hai (45s se upar). Retention drop ka risk hai — cut karke 35–42s rakho.`);
+        paceScore = 48;
       }
       if (!scriptText.includes('?')) {
-        issues.push('Ending mein comment trigger question missing hai — engagement boost ke liye ek simple question add karo.');
+        issues.push('Ending mein comment trigger question missing hai.');
+        paceScore -= 10;
       }
-      if (issues.length === 0) {
-        box.innerHTML = `<strong>Mistake Check (Local):</strong> Ekdam tight script hai (${wc} words, ~${sec}s)! Hook direct hai aur length sweet-spot mein hai.`;
-      } else {
-        box.innerHTML = `<strong>Mistakes Found (${issues.length}):</strong><br>• ${issues.map(esc).join('<br>• ')}`;
+      if (/murder|kill|hack|destroy|barbad|report spam|fake strike/i.test(scriptText)) {
+        issues.push('Channel Safety Alert: Harmful / policy-risk keywords detect hue — publish mat karo!');
+        safeScore = 15;
       }
+      const overall = Math.round((hookScore + paceScore + ctrScore + accScore + safeScore) / 5);
+      const verdict = safeScore < 40 ? 'REJECT' : issues.length ? 'WARNING' : 'PASS';
+      renderVerifyReport({
+        verdict,
+        overall_score: overall,
+        scores: { hook: hookScore, retention: paceScore, title_ctr: ctrScore, accuracy: accScore, safety: safeScore },
+        why_chosen: `Local calculation: ${wc} words (~${sec}s), ${issues.length} issue(s) found.`,
+        alerts: issues,
+        source_origin: 'Offline rule check (Gemini key add karke deep audit chalao)'
+      });
+      box.innerHTML = issues.length
+        ? `<strong>${verdict}:</strong> ${issues.length} mistake pakde gaye — upar Scorecard mein fix dekho.`
+        : `<strong>PASS:</strong> Local check mein script tight hai (${wc} words, ~${sec}s).`;
       return;
     }
 
-    box.textContent = 'Jarvis script audit kar raha hai...';
+    box.textContent = 'Jarvis strict calculation & risk audit kar raha hai...';
     try {
-      const res = await callGemini(
-        `Audit this Hinglish YouTube Shorts facts script strictly for retention mistakes, weak hook, boring filler, duration (sweet spot 30-45s), and risky/exaggerated claims. DO NOT give video editing tips! Reply in 4 short Hinglish bullet points with exact fixes.\n\nScript (${wc} words, ~${sec}s):\n${scriptText}`
+      const raw = await callGemini(
+        `Strictly audit this Hinglish YouTube Shorts script and title. DO NOT flatter or be polite to hide flaws!
+Title: "${titleText}"
+Script (${wc} words, ~${sec}s):
+${scriptText}
+
+Evaluate strictly on:
+- Hook strength (first 2 seconds)
+- Retention/pacing (sweet spot 30-45s, zero filler)
+- Title CTR clarity (non-clickbait, sharp)
+- Fact accuracy & exaggeration risk
+- YouTube Policy / Ethics / Channel safety (REJECT immediately if harmful, illegal, sabotage, violence, fake info, or copyright risk)
+
+Return ONLY valid JSON:
+{
+  "verdict": "PASS | WARNING | REJECT",
+  "overall_score": 0,
+  "scores": { "hook": 0, "retention": 0, "title_ctr": 0, "accuracy": 0, "safety": 0 },
+  "why_chosen": "1 short objective Hinglish verdict sentence using numbers/facts",
+  "alerts": ["concrete mistakes or risks found with exact fix hints"],
+  "summary": "2 crisp Hinglish lines telling the creator directly whether to publish or fix first"
+}`,
+        { system: JARVIS_CORE_RULES, jsonMode: true }
       );
-      box.innerHTML = `<strong>Jarvis Audit:</strong><br>${esc(res).replace(/\n/g, '<br>')}`;
+      const report = safeParseJson(raw);
+      report.source_origin = 'Live Jarvis Strict Critic Audit (Gemini)';
+      renderVerifyReport(report);
+      if (state.currentScript) {
+        state.currentScript.verification = report;
+        saveState();
+      }
+      box.innerHTML = `<strong>${esc(report.verdict || 'AUDIT')}:</strong> ${esc(report.summary || '')}`;
     } catch (e) {
       box.textContent = e.message;
     }
@@ -1339,11 +1491,12 @@ Return ONLY JSON:
         }
       } else {
         const channelCtx = buildChannelContext();
-        const system = `You are Jarvis, a super friendly, sharp, practical Indian AI assistant managing the user's YouTube channel and digital content creation. You deeply understand YouTube Shorts, Instagram Reels, Facebook Reels algorithms, modern AI tools (Gemini, ChatGPT, Claude prompting & research), and Hindi/Hinglish facts storytelling.
+        const system = `You are Jarvis, a sharp, brutally honest, practical Indian AI assistant managing the user's YouTube channel and digital content creation. You deeply understand YouTube Shorts, Instagram Reels, Facebook Reels algorithms, modern AI tools (Gemini, ChatGPT, Claude prompting & research), and Hindi/Hinglish facts storytelling.
+${JARVIS_CORE_RULES}
 USER PROFILE:
 - Student & motion graphics editor running a faceless Hinglish Facts YouTube Shorts channel.
-- NEVER give unsolicited video editing tips because the user is already a motion graphics editor.
-- Always reply in concise, warm Roman Hinglish.
+- NEVER give unsolicited video editing tips unless the user explicitly asks about editing/audio/transitions.
+- Always reply in concise, clear, direct Roman Hinglish — if something is wrong or risky, say NO clearly!
 - Always answer accurately using the real channel data below (never say "nahi pata" when the channel data is present below!).
 
 ${channelCtx}`;
