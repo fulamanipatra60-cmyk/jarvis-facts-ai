@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
   <!-- Google Identity Services (Free Client-Side OAuth for YouTube Data API v3) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -297,9 +297,10 @@
 
       <!-- ============ TAB 4: MANAGE (RESEARCH + SMART COMMENTS) ============ -->
       <section class="tab-panel" id="tab-manage" aria-label="Research and Comments">
-        <div class="subtab-bar">
-          <button class="subtab active" data-subtab="comments">Smart Comments</button>
-          <button class="subtab" data-subtab="research">Research Mode</button>
+        <div class="subtab-bar" style="grid-template-columns: repeat(3, 1fr);">
+          <button class="subtab active" data-subtab="comments">Comments</button>
+          <button class="subtab" data-subtab="analytics">Analytics</button>
+          <button class="subtab" data-subtab="research">Research</button>
         </div>
 
         <!-- Subtab: Smart Comments -->
@@ -325,19 +326,58 @@
 
           <div class="group-title">
             <span>Permission Chahiye</span>
-            <span class="badge badge-rose" id="pendingCountBadge">2</span>
+            <span class="badge badge-rose" id="pendingCountBadge">0</span>
           </div>
           <div id="pendingCommentsList" class="stack"></div>
 
           <div class="group-title mt-md">
             <span>Auto-Replied Log</span>
-            <span class="badge badge-green" id="repliedCountBadge">3</span>
+            <span class="badge badge-green" id="repliedCountBadge">0</span>
           </div>
           <div id="autoRepliedList" class="stack"></div>
         </div>
 
-        <!-- Subtab: Research Mode -->
+        <!-- Subtab: YouTube Analytics API v2 -->
+        <div id="sub-analytics" class="subtab-panel">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3>Live YouTube Analytics</h3>
+                <p class="small muted">Real watch time, avg view duration, % viewed, subs gained/lost & traffic sources.</p>
+              </div>
+              <select id="analyticsDays" style="width:auto; padding:6px 10px; font-size:12px;">
+                <option value="7">7 Days</option>
+                <option value="28" selected>28 Days</option>
+                <option value="90">90 Days</option>
+              </select>
+            </div>
+            <div class="action-row mt-sm">
+              <button class="btn btn-primary" id="btnSyncAnalytics">Sync Analytics</button>
+              <button class="btn btn-secondary" id="btnDiagnoseChannel">Strict Audit</button>
+            </div>
+            <div id="analyticsStatus" class="small muted mt-xs">
+              Note: Google Cloud Console → Library mein <strong>YouTube Analytics API</strong> Enable karke 1 baar reconnect dabao (₹0 free).
+            </div>
+          </article>
+
+          <div id="analyticsSummaryWrap" class="stack"></div>
+          <div id="analyticsDiagnosisBox" class="info-box hidden mt-sm"></div>
+        </div>
+
+        <!-- Subtab: Research Mode + Live YouTube URL Inspector -->
         <div id="sub-research" class="subtab-panel">
+          <article class="card">
+            <h3>Live YouTube Video Inspector</h3>
+            <p class="small muted mb-sm">Kisi bhi YouTube video ya Short ka link paste karo — Jarvis real views, likes, comments, tags, engagement rate & views/day nikal kar breakdown dega.</p>
+            <div class="field">
+              <input type="text" id="inspectUrlInput" placeholder="https://youtube.com/shorts/... ya youtu.be/..." />
+            </div>
+            <button class="btn btn-secondary full" id="btnInspectVideo">
+              Video Inspect & Analyze Karo
+            </button>
+            <div id="inspectVideoResult" class="mt-sm"></div>
+          </article>
+
           <article class="card">
             <h3>Cross-Platform Research Mode</h3>
             <p class="small muted mb-sm">Dekho koi bhi topic <strong>YouTube Shorts, Instagram Reels & Facebook Reels</strong> par kaisa perform karega aur log kyun skip kar sakte hain.</p>
@@ -486,6 +526,6 @@
     </nav>
   </div>
 
-  <script src="./app.js?v=9"></script>
+  <script src="./app.js?v=10"></script>
 </body>
 </html>

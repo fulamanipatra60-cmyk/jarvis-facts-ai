@@ -6,7 +6,8 @@
   const YT_SCOPES = [
     'https://www.googleapis.com/auth/youtube.upload',
     'https://www.googleapis.com/auth/youtube.force-ssl',
-    'https://www.googleapis.com/auth/youtube.readonly'
+    'https://www.googleapis.com/auth/youtube.readonly',
+    'https://www.googleapis.com/auth/yt-analytics.readonly'
   ].join(' ');
 
   const FALLBACK_FACTS = [
@@ -101,6 +102,7 @@
     ytTokenExpiresAt: 0,
     ytChannel: null,
     ytRecentVideos: [],
+    ytAnalytics: null,
     autoComments: true,
     speakReply: false,
     longMode: false,
@@ -337,6 +339,18 @@
       ? vids.map((v, i) => `${i + 1}. "${v.title}" (${v.views} views, ${v.likes} likes, ${v.comments} comments, ${v.duration || '?'}, published ${v.publishedAt || '?'})`).join('\n')
       : 'No uploaded videos fetched yet.';
     const pendingList = (state.pendingComments || []).slice(0, 4).map((c) => `- ${c.author}: "${c.text}"`).join('\n');
+    let analyticsBlock = '- YouTube Analytics API: Not synced yet (user can tap Manage → Analytics → Sync Analytics).';
+    if (state.ytAnalytics && state.ytAnalytics.overview) {
+      const a = state.ytAnalytics;
+      const o = a.overview;
+      const srcStr = (a.trafficSources || []).slice(0, 5).map((s) => `${s.source}: ${s.views} views`).join(', ');
+      const topStr = (a.topVideos || []).slice(0, 5).map((v) => `"${v.title}" (${v.views}v, ${v.avgPct}% avg viewed, ${v.avgDur}s avg dur, +${v.subsGained} subs)`).join(' | ');
+      analyticsBlock = `- YouTube Analytics API (Last ${a.days || 28} days, synced ${a.syncedAt || ''}):
+  * Views: ${o.views}, Watch Minutes: ${o.watchMinutes}, Avg View Duration: ${o.avgViewDurationSec}s, Avg View %: ${o.avgViewPct}%
+  * Likes: ${o.likes}, Comments: ${o.comments}, Shares: ${o.shares}, Subs Gained: +${o.subsGained}, Subs Lost: -${o.subsLost}
+  * Traffic Sources: ${srcStr || 'N/A'}
+  * Top Videos: ${topStr || 'N/A'}`;
+    }
     return `LIVE CONNECTED YOUTUBE CHANNEL DATA (${ytAccessToken ? 'OAuth live token active' : 'Saved snapshot from ' + (ch.syncedAt || 'last sync') + ' — ask to reconnect OAuth only if they want to upload or post replies right now'}):
 - Channel Name: ${ch.title}
 - Channel Handle: ${ch.handle || 'N/A'}
@@ -344,6 +358,7 @@
 - Subscribers: ${ch.subs}
 - Total Views: ${ch.views}
 - Total Videos: ${ch.videos}
+${analyticsBlock}
 - Recent Uploaded Videos:\n${vidLines}
 - Today's Daily Brief Topic: ${state.dailyBrief?.topic || 'None'}
 - Pending Comments Needing Permission (${(state.pendingComments || []).length}):\n${pendingList || 'None'}
@@ -1043,6 +1058,320 @@ Return ONLY valid JSON:
     } finally {
       btn.disabled = false;
       btn.textContent = 'Deep Research Chalao';
+    }
+  }
+
+  // ============ YOUTUBE ANALYTICS API v2 (PRIVATE CHANNEL DEEP STATS) ============
+  function isoDateOffset(daysAgo) {
+    const d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function formatSourceLabel(src) {
+    const map = {
+      SHORTS: 'Shorts Feed',
+      YT_SEARCH: 'YouTube Search',
+      SUBSCRIBER: 'Home / Subs Feed',
+      RELATED_VIDEO: 'Suggested Videos',
+      EXT_URL: 'External Share',
+      YT_CHANNEL: 'Channel Page',
+      NO_LINK_OTHER: 'Direct / Other',
+      PLAYLIST: 'Playlist',
+      NOTIFICATION: 'Notifications'
+    };
+    return map[src] || src;
+  }
+
+  function renderAnalytics() {
+    const wrap = $('analyticsSummaryWrap');
+    if (!wrap) return;
+    const a = state.ytAnalytics;
+    if (!a || !a.overview) {
+      wrap.innerHTML = `<div class="card small muted" style="text-align:center;">Abhi Analytics sync nahi hua. <strong>Sync Analytics</strong> tap karke real watch time, avg %, subs +/- & traffic sources lao.</div>`;
+      return;
+    }
+    const o = a.overview;
+    const topVidsHtml = (a.topVideos || []).length
+      ? a.topVideos.map((v, idx) => `
+          <div class="copy-item">
+            <div class="small"><strong>${idx + 1}. ${esc(v.title.slice(0, 56))}</strong></div>
+            <div class="mono small muted">${esc(v.views)} views · ${esc(v.avgPct)}% viewed · ${esc(v.avgDur)}s avg · +${esc(v.subsGained)} subs · ${esc(v.shares)} shares</div>
+          </div>`).join('')
+      : `<div class="small muted">Is period mein video data abhi nahi aaya (YouTube Analytics 24–48 hr delay rakhta hai).</div>`;
+
+    const trafficHtml = (a.trafficSources || []).length
+      ? a.trafficSources.map((s) => `
+          <div class="copy-row small">
+            <span>${esc(formatSourceLabel(s.source))}</span>
+            <span class="mono"><strong>${esc(s.views)}</strong> views (${esc(s.pct)}%)</span>
+          </div>`).join('')
+      : `<div class="small muted">Traffic source breakdown available nahi hai.</div>`;
+
+    wrap.innerHTML = `
+      <article class="card">
+        <div class="card-head">
+          <h3>Last ${esc(a.days)} Days Overview</h3>
+          <span class="chip chip-green">${esc(a.syncedAt || 'Synced')}</span>
+        </div>
+        <div class="score-grid">
+          <div class="score-box"><div class="score-num">${esc(o.views)}</div><div class="score-name">Views</div></div>
+          <div class="score-box"><div class="score-num">${esc(o.watchMinutes)}</div><div class="score-name">Watch Min</div></div>
+          <div class="score-box"><div class="score-num">${esc(o.avgViewPct)}%</div><div class="score-name">Avg Viewed</div></div>
+        </div>
+        <div class="score-grid">
+          <div class="score-box"><div class="score-num">${esc(o.avgViewDurationSec)}s</div><div class="score-name">Avg Dur</div></div>
+          <div class="score-box"><div class="score-num">+${esc(o.subsGained)}/-${esc(o.subsLost)}</div><div class="score-name">Subs</div></div>
+          <div class="score-box"><div class="score-num">${esc(o.shares)}</div><div class="score-name">Shares</div></div>
+        </div>
+      </article>
+      <article class="card">
+        <h3 class="mb-xs">Top Performing Videos</h3>
+        ${topVidsHtml}
+      </article>
+      <article class="card">
+        <h3 class="mb-xs">Traffic Sources</h3>
+        <div class="stack">${trafficHtml}</div>
+      </article>`;
+  }
+
+  async function syncYouTubeAnalytics() {
+    const btn = $('btnSyncAnalytics');
+    const status = $('analyticsStatus');
+    const days = Number($('analyticsDays')?.value || 28);
+    btn.disabled = true;
+    btn.textContent = 'Syncing...';
+
+    try {
+      const hasToken = await ensureYouTubeToken();
+      if (!hasToken || !ytAccessToken) {
+        status.textContent = 'Pehle Jarvis → ₹0 Setup Guide mein "Save & Connect YouTube" dabao (taaki Analytics permission mile).';
+        status.style.color = 'var(--amber)';
+        return;
+      }
+
+      const startDate = isoDateOffset(days);
+      const endDate = isoDateOffset(0);
+      const base = 'https://youtubeanalytics.googleapis.com/v2/reports';
+      const hdrs = { Authorization: `Bearer ${ytAccessToken}` };
+
+      const [ovRes, vidRes, srcRes] = await Promise.all([
+        fetch(`${base}?ids=channel==MINE&startDate=${startDate}&endDate=${endDate}&metrics=views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,comments,shares,subscribersGained,subscribersLost`, { headers: hdrs }),
+        fetch(`${base}?ids=channel==MINE&startDate=${startDate}&endDate=${endDate}&metrics=views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,shares,subscribersGained&dimensions=video&sort=-views&maxResults=8`, { headers: hdrs }),
+        fetch(`${base}?ids=channel==MINE&startDate=${startDate}&endDate=${endDate}&metrics=views,estimatedMinutesWatched&dimensions=insightTrafficSourceType&sort=-views`, { headers: hdrs })
+      ]);
+
+      if (ovRes.status === 401) {
+        storeYtToken('', 0);
+        updateConnectionBadge();
+        status.textContent = 'Session expire ho gaya — 1-tap reconnect karo!';
+        status.style.color = 'var(--rose)';
+        return;
+      }
+      if (ovRes.status === 403) {
+        const errTxt = await ovRes.text();
+        status.textContent = errTxt.toLowerCase().includes('insufficient')
+          ? '⚠️ Analytics permission add hui hai! Setup tab mein 1 baar "Save & Connect YouTube" dubara tap karke Allow karo.'
+          : '⚠️ Google Cloud Console → APIs & Services → Library mein "YouTube Analytics API" Enable karo, phir try karo.';
+        status.style.color = 'var(--rose)';
+        return;
+      }
+      if (!ovRes.ok) {
+        const errTxt = await ovRes.text();
+        throw new Error(`Analytics API error (${ovRes.status}): ${errTxt.slice(0, 140)}`);
+      }
+
+      const ovData = await ovRes.json();
+      const row = (ovData.rows && ovData.rows[0]) || [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      const overview = {
+        views: Number(row[0] || 0).toLocaleString('en-IN'),
+        watchMinutes: Number(Math.round(row[1] || 0)).toLocaleString('en-IN'),
+        avgViewDurationSec: Math.round(row[2] || 0),
+        avgViewPct: Number(row[3] || 0).toFixed(1),
+        likes: Number(row[4] || 0).toLocaleString('en-IN'),
+        comments: Number(row[5] || 0).toLocaleString('en-IN'),
+        shares: Number(row[6] || 0).toLocaleString('en-IN'),
+        subsGained: Number(row[7] || 0).toLocaleString('en-IN'),
+        subsLost: Number(row[8] || 0).toLocaleString('en-IN')
+      };
+
+      const titleMap = new Map((state.ytRecentVideos || []).map((v) => [v.id, v.title]));
+      let topVideos = [];
+      if (vidRes.ok) {
+        const vd = await vidRes.json();
+        const rows = vd.rows || [];
+        const missingIds = rows.map((r) => r[0]).filter((id) => !titleMap.has(id));
+        if (missingIds.length) {
+          try {
+            const tr = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${encodeURIComponent(missingIds.join(','))}`, { headers: hdrs });
+            if (tr.ok) {
+              const td = await tr.json();
+              (td.items || []).forEach((it) => titleMap.set(it.id, it.snippet?.title || it.id));
+            }
+          } catch { /* ignore */ }
+        }
+        topVideos = rows.map((r) => ({
+          id: r[0],
+          title: titleMap.get(r[0]) || r[0],
+          views: Number(r[1] || 0).toLocaleString('en-IN'),
+          watchMin: Math.round(r[2] || 0),
+          avgDur: Math.round(r[3] || 0),
+          avgPct: Number(r[4] || 0).toFixed(1),
+          likes: Number(r[5] || 0),
+          shares: Number(r[6] || 0),
+          subsGained: Number(r[7] || 0)
+        }));
+      }
+
+      let trafficSources = [];
+      if (srcRes.ok) {
+        const sd = await srcRes.json();
+        const sRows = sd.rows || [];
+        const totalV = sRows.reduce((acc, r) => acc + Number(r[1] || 0), 0) || 1;
+        trafficSources = sRows.slice(0, 6).map((r) => ({
+          source: r[0],
+          views: Number(r[1] || 0).toLocaleString('en-IN'),
+          pct: Math.round((Number(r[1] || 0) / totalV) * 100)
+        }));
+      }
+
+      state.ytAnalytics = {
+        days,
+        startDate,
+        endDate,
+        syncedAt: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+        overview,
+        topVideos,
+        trafficSources
+      };
+      saveState();
+      renderAnalytics();
+      status.textContent = `✅ Live Analytics synced (${days} days)! Jarvis Chat ab exact numbers jaanta hai.`;
+      status.style.color = 'var(--green)';
+      toast('YouTube Analytics synced! 📊');
+    } catch (e) {
+      status.textContent = `❌ ${e.message}`;
+      status.style.color = 'var(--rose)';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Sync Analytics';
+    }
+  }
+
+  async function diagnoseChannelAnalytics() {
+    const box = $('analyticsDiagnosisBox');
+    if (!state.ytAnalytics || !state.ytAnalytics.overview) {
+      toast('Pehle "Sync Analytics" tap karo!');
+      return;
+    }
+    box.classList.remove('hidden');
+    if (!state.geminiKey) {
+      box.textContent = 'Strict AI Diagnosis ke liye Setup tab mein apni FREE Gemini API key add karo.';
+      return;
+    }
+    box.textContent = 'Jarvis real numbers calculate karke channel audit kar raha hai...';
+    try {
+      const res = await callGemini(
+        `Do a brutal, data-only growth audit of this faceless Hinglish Facts YouTube Shorts channel using the REAL YouTube Analytics numbers below. Do NOT flatter. Tell clearly what is FAILING/WEAK, what is WORKING, and 3 concrete mathematical next moves (NO video editing tips unless asked).\n\n${buildChannelContext()}`,
+        { system: JARVIS_CORE_RULES }
+      );
+      box.innerHTML = `<strong>Jarvis Data Audit:</strong><br>${esc(res).replace(/\n/g, '<br>')}`;
+    } catch (e) {
+      box.textContent = e.message;
+    }
+  }
+
+  // ============ LIVE YOUTUBE VIDEO URL INSPECTOR ============
+  function extractYouTubeVideoId(input) {
+    const s = (input || '').trim();
+    if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+    const patterns = [
+      /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+      /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+      /[?&]v=([a-zA-Z0-9_-]{11})/,
+      /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/
+    ];
+    for (const re of patterns) {
+      const m = re.exec(s);
+      if (m) return m[1];
+    }
+    return '';
+  }
+
+  async function inspectYouTubeVideo() {
+    const urlInput = $('inspectUrlInput').value.trim();
+    const out = $('inspectVideoResult');
+    const vid = extractYouTubeVideoId(urlInput);
+    if (!vid) {
+      out.innerHTML = `<div class="info-box">Valid YouTube video/Short link paste karo (e.g. youtube.com/shorts/...).</div>`;
+      return;
+    }
+    const btn = $('btnInspectVideo');
+    btn.disabled = true;
+    btn.textContent = 'Video data fetch ho raha hai...';
+    out.innerHTML = `<div class="small muted">YouTube se live video stats aa rahe hain...</div>`;
+
+    try {
+      const hasToken = await ensureYouTubeToken();
+      const hdrs = hasToken && ytAccessToken ? { Authorization: `Bearer ${ytAccessToken}` } : {};
+      const keyParam = !(hasToken && ytAccessToken) && state.ytApiKey ? `&key=${encodeURIComponent(state.ytApiKey)}` : '';
+      if (!(hasToken && ytAccessToken) && !state.ytApiKey) {
+        out.innerHTML = `<div class="info-box">Live video inspect karne ke liye 1 baar Setup tab mein <strong>YouTube connect</strong> karo (ya optional YT API Key daalo).</div>`;
+        return;
+      }
+
+      const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${encodeURIComponent(vid)}${keyParam}`, { headers: hdrs });
+      if (!res.ok) throw new Error(`YouTube API error (${res.status})`);
+      const data = await res.json();
+      const item = data.items?.[0];
+      if (!item) {
+        out.innerHTML = `<div class="info-box">Ye video nahi mila (private ya deleted ho sakta hai).</div>`;
+        return;
+      }
+
+      const views = Number(item.statistics?.viewCount || 0);
+      const likes = Number(item.statistics?.likeCount || 0);
+      const comments = Number(item.statistics?.commentCount || 0);
+      const pub = item.snippet?.publishedAt || '';
+      const ageDays = Math.max(1, Math.round((Date.now() - new Date(pub).getTime()) / 86400000));
+      const vpd = Math.round(views / ageDays);
+      const engRate = views > 0 ? (((likes + comments) / views) * 100).toFixed(2) : '0.00';
+      const dur = parseIsoDuration(item.contentDetails?.duration);
+      const tags = (item.snippet?.tags || []).slice(0, 10).join(', ') || 'None';
+      const title = item.snippet?.title || '';
+      const channel = item.snippet?.channelTitle || '';
+
+      let aiBreakdown = '';
+      if (state.geminiKey) {
+        try {
+          const analysis = await callGemini(
+            `Analyze this REAL YouTube video strictly from data (do NOT pretend you watched the pixels/audio — judge from title, duration, velocity, engagement, tags, and description). Tell honestly why it worked or underperformed and how to beat it with a sharper Hinglish Facts angle (no editing tips). Keep it to 4 short Hinglish bullet points.\n\nTitle: ${title}\nChannel: ${channel}\nDuration: ${dur}\nViews: ${views.toLocaleString('en-IN')} (${vpd.toLocaleString('en-IN')} views/day over ${ageDays}d)\nLikes: ${likes}, Comments: ${comments}, Engagement Rate: ${engRate}%\nTags: ${tags}\nDescription snippet: ${(item.snippet?.description || '').slice(0, 300)}`,
+            { system: JARVIS_CORE_RULES }
+          );
+          aiBreakdown = `<div class="info-box mt-sm"><strong>Jarvis Data Breakdown:</strong><br>${esc(analysis).replace(/\n/g, '<br>')}</div>`;
+        } catch (e) {
+          aiBreakdown = `<div class="small muted mt-xs">${esc(e.message)}</div>`;
+        }
+      }
+
+      out.innerHTML = `
+        <div class="copy-item">
+          <div class="small"><strong>${esc(title)}</strong></div>
+          <div class="small muted">${esc(channel)} · ${esc(dur)} · ${esc(pub.slice(0, 10))} (${ageDays}d ago)</div>
+          <div class="score-grid mt-xs">
+            <div class="score-box"><div class="score-num">${esc(views.toLocaleString('en-IN'))}</div><div class="score-name">Views</div></div>
+            <div class="score-box"><div class="score-num">${esc(vpd.toLocaleString('en-IN'))}</div><div class="score-name">Views/Day</div></div>
+            <div class="score-box"><div class="score-num">${esc(engRate)}%</div><div class="score-name">Eng Rate</div></div>
+          </div>
+          <div class="small muted">Likes: <strong>${esc(likes.toLocaleString('en-IN'))}</strong> · Comments: <strong>${esc(comments.toLocaleString('en-IN'))}</strong></div>
+          <div class="small muted mt-xs"><strong>Tags:</strong> ${esc(tags)}</div>
+          ${aiBreakdown}
+        </div>`;
+    } catch (e) {
+      out.innerHTML = `<div class="info-box">${esc(e.message)}</div>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Video Inspect & Analyze Karo';
     }
   }
 
@@ -1772,6 +2101,11 @@ ${channelCtx}`;
       }
     });
 
+    // Analytics & Live Video Inspector
+    $('btnSyncAnalytics').addEventListener('click', syncYouTubeAnalytics);
+    $('btnDiagnoseChannel').addEventListener('click', diagnoseChannelAnalytics);
+    $('btnInspectVideo').addEventListener('click', inspectYouTubeVideo);
+
     // Research Mode
     $('btnRunResearch').addEventListener('click', runResearch);
 
@@ -1896,6 +2230,7 @@ ${channelCtx}`;
     safeRun('renderBrief', renderBrief);
     safeRun('renderScript', () => renderScript(state.currentScript || FALLBACK_FACTS[0]));
     safeRun('renderComments', renderComments);
+    safeRun('renderAnalytics', renderAnalytics);
     safeRun('renderChat', renderChat);
 
     // Async vault restore & seed JSON refresh in background (never blocks buttons!)
@@ -1915,6 +2250,7 @@ ${channelCtx}`;
       safeRun('renderBrief', renderBrief);
       if (state.currentScript) safeRun('renderScript', () => renderScript(state.currentScript));
       safeRun('renderComments', renderComments);
+      safeRun('renderAnalytics', renderAnalytics);
       safeRun('renderChat', renderChat);
     })();
   })();
