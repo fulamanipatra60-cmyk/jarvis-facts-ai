@@ -1303,75 +1303,116 @@ Return ONLY valid JSON:
     const out = $('inspectVideoResult');
     const vid = extractYouTubeVideoId(urlInput);
     if (!vid) {
-      out.innerHTML = `<div class="info-box">Valid YouTube video/Short link paste karo (e.g. youtube.com/shorts/...).</div>`;
+      out.innerHTML = `<div class="info-box">Valid YouTube video/Short link paste karo (e.g. youtube.com/shorts/... ya youtu.be/...).</div>`;
       return;
     }
+    const canonicalUrl = `https://www.youtube.com/watch?v=${vid}`;
+    const watchVideo = $('toggleWatchVideo') ? $('toggleWatchVideo').checked : true;
     const btn = $('btnInspectVideo');
     btn.disabled = true;
-    btn.textContent = 'Video data fetch ho raha hai...';
-    out.innerHTML = `<div class="small muted">YouTube se live video stats aa rahe hain...</div>`;
+    btn.textContent = watchVideo ? 'Jarvis video dekh & sun raha hai...' : 'Video data fetch ho raha hai...';
+    out.innerHTML = `<div class="small muted">${watchVideo ? 'Jarvis video ke visuals, text, pacing aur audio/SFX analyze kar raha hai (10–25 sec lag sakta hai)...' : 'YouTube se live video stats aa rahe hain...'}</div>`;
 
     try {
-      const hasToken = await ensureYouTubeToken();
-      const hdrs = hasToken && ytAccessToken ? { Authorization: `Bearer ${ytAccessToken}` } : {};
-      const keyParam = !(hasToken && ytAccessToken) && state.ytApiKey ? `&key=${encodeURIComponent(state.ytApiKey)}` : '';
-      if (!(hasToken && ytAccessToken) && !state.ytApiKey) {
-        out.innerHTML = `<div class="info-box">Live video inspect karne ke liye 1 baar Setup tab mein <strong>YouTube connect</strong> karo (ya optional YT API Key daalo).</div>`;
-        return;
-      }
-
-      const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${encodeURIComponent(vid)}${keyParam}`, { headers: hdrs });
-      if (!res.ok) throw new Error(`YouTube API error (${res.status})`);
-      const data = await res.json();
-      const item = data.items?.[0];
-      if (!item) {
-        out.innerHTML = `<div class="info-box">Ye video nahi mila (private ya deleted ho sakta hai).</div>`;
-        return;
-      }
-
-      const views = Number(item.statistics?.viewCount || 0);
-      const likes = Number(item.statistics?.likeCount || 0);
-      const comments = Number(item.statistics?.commentCount || 0);
-      const pub = item.snippet?.publishedAt || '';
-      const ageDays = Math.max(1, Math.round((Date.now() - new Date(pub).getTime()) / 86400000));
-      const vpd = Math.round(views / ageDays);
-      const engRate = views > 0 ? (((likes + comments) / views) * 100).toFixed(2) : '0.00';
-      const dur = parseIsoDuration(item.contentDetails?.duration);
-      const tags = (item.snippet?.tags || []).slice(0, 10).join(', ') || 'None';
-      const title = item.snippet?.title || '';
-      const channel = item.snippet?.channelTitle || '';
-
-      let aiBreakdown = '';
-      if (state.geminiKey) {
-        try {
-          const analysis = await callGemini(
-            `Analyze this REAL YouTube video strictly from data (do NOT pretend you watched the pixels/audio — judge from title, duration, velocity, engagement, tags, and description). Tell honestly why it worked or underperformed and how to beat it with a sharper Hinglish Facts angle (no editing tips). Keep it to 4 short Hinglish bullet points.\n\nTitle: ${title}\nChannel: ${channel}\nDuration: ${dur}\nViews: ${views.toLocaleString('en-IN')} (${vpd.toLocaleString('en-IN')} views/day over ${ageDays}d)\nLikes: ${likes}, Comments: ${comments}, Engagement Rate: ${engRate}%\nTags: ${tags}\nDescription snippet: ${(item.snippet?.description || '').slice(0, 300)}`,
-            { system: JARVIS_CORE_RULES }
-          );
-          aiBreakdown = `<div class="info-box mt-sm"><strong>Jarvis Data Breakdown:</strong><br>${esc(analysis).replace(/\n/g, '<br>')}</div>`;
-        } catch (e) {
-          aiBreakdown = `<div class="small muted mt-xs">${esc(e.message)}</div>`;
+      // 1. Fetch real public metadata/stats if YouTube OAuth or API Key available (optional — Gemini Vision still works without it!)
+      let metaHtml = '';
+      let statsCtx = '';
+      try {
+        const hasToken = await ensureYouTubeToken();
+        const hdrs = hasToken && ytAccessToken ? { Authorization: `Bearer ${ytAccessToken}` } : {};
+        const keyParam = !(hasToken && ytAccessToken) && state.ytApiKey ? `&key=${encodeURIComponent(state.ytApiKey)}` : '';
+        if ((hasToken && ytAccessToken) || state.ytApiKey) {
+          const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${encodeURIComponent(vid)}${keyParam}`, { headers: hdrs });
+          if (res.ok) {
+            const data = await res.json();
+            const item = data.items?.[0];
+            if (item) {
+              const views = Number(item.statistics?.viewCount || 0);
+              const likes = Number(item.statistics?.likeCount || 0);
+              const comments = Number(item.statistics?.commentCount || 0);
+              const pub = item.snippet?.publishedAt || '';
+              const ageDays = Math.max(1, Math.round((Date.now() - new Date(pub).getTime()) / 86400000));
+              const vpd = Math.round(views / ageDays);
+              const engRate = views > 0 ? (((likes + comments) / views) * 100).toFixed(2) : '0.00';
+              const dur = parseIsoDuration(item.contentDetails?.duration);
+              const tags = (item.snippet?.tags || []).slice(0, 10).join(', ') || 'None';
+              const title = item.snippet?.title || '';
+              const channel = item.snippet?.channelTitle || '';
+              statsCtx = `Title: ${title}\nChannel: ${channel}\nDuration: ${dur}\nViews: ${views.toLocaleString('en-IN')} (${vpd.toLocaleString('en-IN')} views/day over ${ageDays}d)\nLikes: ${likes}, Comments: ${comments}, Engagement Rate: ${engRate}%\nTags: ${tags}\nDescription snippet: ${(item.snippet?.description || '').slice(0, 300)}`;
+              metaHtml = `
+                <div class="small"><strong>${esc(title)}</strong></div>
+                <div class="small muted">${esc(channel)} · ${esc(dur)} · ${esc(pub.slice(0, 10))} (${ageDays}d ago)</div>
+                <div class="score-grid mt-xs">
+                  <div class="score-box"><div class="score-num">${esc(views.toLocaleString('en-IN'))}</div><div class="score-name">Views</div></div>
+                  <div class="score-box"><div class="score-num">${esc(vpd.toLocaleString('en-IN'))}</div><div class="score-name">Views/Day</div></div>
+                  <div class="score-box"><div class="score-num">${esc(engRate)}%</div><div class="score-name">Eng Rate</div></div>
+                </div>
+                <div class="small muted">Likes: <strong>${esc(likes.toLocaleString('en-IN'))}</strong> · Comments: <strong>${esc(comments.toLocaleString('en-IN'))}</strong></div>
+                <div class="small muted mt-xs"><strong>Tags:</strong> ${esc(tags)}</div>`;
+            }
+          }
         }
+      } catch { /* non-fatal, continue to Gemini Vision */ }
+
+      if (!state.geminiKey && !metaHtml) {
+        out.innerHTML = `<div class="info-box">Setup tab mein apni FREE <strong>Gemini API key</strong> (video dekhne ke liye) ya YouTube connect (stats ke liye) add karo!</div>`;
+        return;
       }
 
-      out.innerHTML = `
-        <div class="copy-item">
-          <div class="small"><strong>${esc(title)}</strong></div>
-          <div class="small muted">${esc(channel)} · ${esc(dur)} · ${esc(pub.slice(0, 10))} (${ageDays}d ago)</div>
-          <div class="score-grid mt-xs">
-            <div class="score-box"><div class="score-num">${esc(views.toLocaleString('en-IN'))}</div><div class="score-name">Views</div></div>
-            <div class="score-box"><div class="score-num">${esc(vpd.toLocaleString('en-IN'))}</div><div class="score-name">Views/Day</div></div>
-            <div class="score-box"><div class="score-num">${esc(engRate)}%</div><div class="score-name">Eng Rate</div></div>
-          </div>
-          <div class="small muted">Likes: <strong>${esc(likes.toLocaleString('en-IN'))}</strong> · Comments: <strong>${esc(comments.toLocaleString('en-IN'))}</strong></div>
-          <div class="small muted mt-xs"><strong>Tags:</strong> ${esc(tags)}</div>
-          ${aiBreakdown}
-        </div>`;
+      // 2. Actually WATCH & LISTEN to the public YouTube video using Gemini API file_data (free tier: up to 8 hrs/day!)
+      let aiBreakdown = '';
+      if (state.geminiKey && watchVideo) {
+        try {
+          const visionPrompt = `Watch and listen carefully to this YouTube video (both visuals/text/motion AND spoken audio/music/SFX). Give a brutal, honest, no-yes-man Roman Hinglish creator audit with exact timestamps!
+${statsCtx ? `\nReal YouTube stats:\n${statsCtx}\n` : ''}
+Cover strictly:
+1. Hook (0:00–0:03): Visually aur audio mein kya hua — viewer rukega ya swipe karega? (Score /10)
+2. Audio, Voice & SFX: Voice clarity, energy, background music balance, pauses, ya SFX mistakes (exact timestamps!).
+3. Visuals & Pacing: Kahan scene slow/boring ya cluttered hua (exact timestamps!).
+4. Mistakes & Exact Fix Plan: 3 specific fixes to make a sharper, higher-retention Hinglish Facts Short.
+5. Overall Verdict: PASS / WARNING / REJECT + score /100.
+
+Keep it crisp, direct, and honest — never flatter blindly.`;
+
+          const visionText = await callGemini(visionPrompt, {
+            system: JARVIS_CORE_RULES,
+            contents: [{
+              role: 'user',
+              parts: [
+                { file_data: { file_uri: canonicalUrl, mime_type: 'video/*' } },
+                { text: visionPrompt }
+              ]
+            }]
+          });
+          aiBreakdown = `<div class="info-box mt-sm"><strong>👁️ Jarvis Video Watch & Audio Audit:</strong><br><span class="small muted">Direct Gemini Video Understanding (visuals + voice + SFX, 1 FPS)</span><br><br>${esc(visionText).replace(/\n/g, '<br>')}</div>`;
+        } catch (vErr) {
+          // Honest fallback if private/unlisted or unsupported URL
+          let fallbackNote = `<div class="small muted mt-xs">⚠️ Direct video watch fail (${esc(vErr.message.slice(0, 120))}). Private/Unlisted video ko Gemini nahi dekh sakta — sirf <strong>Public</strong> YouTube videos chalte hain.</div>`;
+          if (statsCtx) {
+            try {
+              const analysis = await callGemini(
+                `Analyze this REAL YouTube video strictly from metadata/stats (do NOT pretend you watched the pixels/audio).\n\n${statsCtx}\n\nGive 4 crisp Roman Hinglish bullet points on why it worked/underperformed and how to beat it.`,
+                { system: JARVIS_CORE_RULES }
+              );
+              fallbackNote += `<div class="info-box mt-xs"><strong>Jarvis Metadata Breakdown:</strong><br>${esc(analysis).replace(/\n/g, '<br>')}</div>`;
+            } catch { /* ignore */ }
+          }
+          aiBreakdown = fallbackNote;
+        }
+      } else if (state.geminiKey && statsCtx) {
+        const analysis = await callGemini(
+          `Analyze this REAL YouTube video strictly from metadata/stats (do NOT pretend you watched the pixels/audio).\n\n${statsCtx}\n\nGive 4 crisp Roman Hinglish bullet points on why it worked/underperformed and how to beat it.`,
+          { system: JARVIS_CORE_RULES }
+        );
+        aiBreakdown = `<div class="info-box mt-sm"><strong>Jarvis Metadata Breakdown:</strong><br>${esc(analysis).replace(/\n/g, '<br>')}</div>`;
+      }
+
+      out.innerHTML = `<div class="copy-item">${metaHtml || `<div class="small muted">Public URL: ${esc(canonicalUrl)}</div>`}${aiBreakdown}</div>`;
     } catch (e) {
       out.innerHTML = `<div class="info-box">${esc(e.message)}</div>`;
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Video Inspect & Analyze Karo';
+      btn.textContent = 'Video Dekh Kar Audit Karo';
     }
   }
 

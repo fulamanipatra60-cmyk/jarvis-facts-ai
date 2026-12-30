@@ -367,13 +367,18 @@
         <!-- Subtab: Research Mode + Live YouTube URL Inspector -->
         <div id="sub-research" class="subtab-panel">
           <article class="card">
-            <h3>Live YouTube Video Inspector</h3>
-            <p class="small muted mb-sm">Kisi bhi YouTube video ya Short ka link paste karo — Jarvis real views, likes, comments, tags, engagement rate & views/day nikal kar breakdown dega.</p>
+            <h3>Live YouTube Video Watcher & Audit</h3>
+            <p class="small muted mb-sm">Kisi bhi <strong>public</strong> YouTube video/Short ka link paste karo — Jarvis <strong>actual video + voice/SFX dekh-sun kar</strong> timestamps ke saath strict mistakes & stats dega (free Gemini tier: 8 hrs/day).</p>
             <div class="field">
               <input type="text" id="inspectUrlInput" placeholder="https://youtube.com/shorts/... ya youtu.be/..." />
             </div>
+            <label class="switch-row mb-sm">
+              <span>Watch Video & Audio (Gemini Vision)</span>
+              <input type="checkbox" id="toggleWatchVideo" checked />
+              <span class="switch-ui"></span>
+            </label>
             <button class="btn btn-secondary full" id="btnInspectVideo">
-              Video Inspect & Analyze Karo
+              Video Dekh Kar Audit Karo
             </button>
             <div id="inspectVideoResult" class="mt-sm"></div>
           </article>
@@ -526,6 +531,6 @@
     </nav>
   </div>
 
-  <script src="./app.js?v=10"></script>
+  <script src="./app.js?v=11"></script>
 </body>
 </html>
